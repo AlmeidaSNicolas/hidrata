@@ -8,7 +8,7 @@
 <img src="https://img.shields.io/badge/Swift%205.9-0B1622?style=flat-square&logo=swift&logoColor=4DB2FF" alt="Swift 5.9" />
 <img src="https://img.shields.io/badge/SwiftUI-0B1622?style=flat-square&logo=swift&logoColor=4DB2FF" alt="SwiftUI" />
 <img src="https://img.shields.io/badge/iOS%2016%2B-0B1622?style=flat-square&logo=apple&logoColor=4DB2FF" alt="iOS 16+" />
-<img src="https://img.shields.io/badge/tests-51%20passing-0B1622?style=flat-square&logoColor=4DB2FF" alt="51 tests passing" />
+<img src="https://img.shields.io/badge/tests-54%20passing-0B1622?style=flat-square&logoColor=4DB2FF" alt="54 tests passing" />
 <img src="https://img.shields.io/badge/license-MIT-0B1622?style=flat-square&logoColor=4DB2FF" alt="MIT license" />
 
 **[What it is](#what-it-is)** · **[Screens](#screens)** · **[How points work](#how-points-work)** · **[How to run](#how-to-run)** · **[Decisions](DECISOES.md)**
@@ -29,7 +29,7 @@ An iPhone app that turns drinking water into a game. You tell it your name, your
 | Habits | Unlock study, running, gym and more with 15 or 30 days of hitting the water goal, buy them with points, tick them off once a day | Run on the iOS simulator |
 | History | Totals, a 7-day chart against the goal and a 30-day map | Run on the iOS simulator |
 | Achievements | 14 achievements (streaks, litres, habits, shop) with progress; they give no points | Run on the iOS simulator |
-| Widgets | Home Screen (small, medium) and Lock Screen (circular, rectangular) widgets with today's ring, litres and streak; they read a daily summary the app keeps in a shared Keychain group | Drawn and tested; to try on a real iPhone |
+| Widgets | Home Screen (small, medium) and Lock Screen (circular, rectangular) widgets with today's ring, litres and streak, and a "+ bottle" button on the Home Screen ones (iOS 17+); they read a daily summary the app keeps in a shared Keychain group and queue taps for the app to record | Drawn and tested; to try on a real iPhone |
 | Reminders | Spreads the bottles between your wake-up and bedtime, today and the next days | Logic checked, scheduling not seen on a real phone yet |
 
 > [!NOTE]
@@ -83,8 +83,8 @@ Gotinha and the Water blue theme are free. You equip one skin and one theme at a
 | Folder | What it is | State |
 |---|---|---|
 | [`Sources/HidrataCore/`](Sources/HidrataCore) | Pure Swift logic with no UI: profile validation, goal, daily progress, rewards, shop, reminders, habits and storage | Checked |
-| [`Sources/HidrataChecks/`](Sources/HidrataChecks) | A command line program with 213 checks, so the logic can be verified without Xcode | Passing |
-| [`Tests/HidrataCoreTests/`](Tests/HidrataCoreTests) | The same cases written for Swift Testing | 51 tests passing |
+| [`Sources/HidrataChecks/`](Sources/HidrataChecks) | A command line program with 225 checks, so the logic can be verified without Xcode | Passing |
+| [`Tests/HidrataCoreTests/`](Tests/HidrataCoreTests) | The same cases written for Swift Testing | 54 tests passing |
 | [`App/`](App) | SwiftUI screens, theme, mascot drawn in code and notifications | Builds and runs on the simulator |
 | [`UITests/`](UITests) | UI tests that tap through setup, today, habits, shop and themes and save screenshots | Passing |
 | [`docs/`](docs) | Banner and the simulator captures used in this README | Real captures |
@@ -106,7 +106,7 @@ swift run HidrataChecks
 
 The last command prints `213/213 verificacoes OK`. It works with only the Command Line Tools.
 
-With Xcode installed, run the Swift Testing suite (51 tests):
+With Xcode installed, run the Swift Testing suite (54 tests):
 
 ```bash
 swift test
