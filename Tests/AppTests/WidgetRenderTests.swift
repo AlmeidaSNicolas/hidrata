@@ -17,7 +17,9 @@ final class WidgetRenderTests: XCTestCase {
 
     private func render(_ snapshot: WidgetSnapshot?, family: WidgetFamily, size: CGSize, dark: Bool, name: String) throws {
         let bg = dark ? Color(red: 0.043, green: 0.086, blue: 0.133) : Color(red: 0.957, green: 0.980, blue: 1)
-        let view = HidrataWidgetView(snapshot: snapshot, date: now, family: family)
+        let view = HidrataWidgetView(snapshot: snapshot, date: now, family: family) { style in
+            AddBottleLabel(style: style)
+        }
             .environment(\.colorScheme, dark ? .dark : .light)
             .padding(family.isAccessory ? 0 : 11)   // margem interna que o sistema poe nos widgets da tela inicial
             .frame(width: size.width, height: size.height)
