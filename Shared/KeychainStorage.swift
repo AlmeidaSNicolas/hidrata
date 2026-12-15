@@ -7,7 +7,8 @@ import HidrataCore
 /// Por que Keychain e nao App Group: o jeito normal de um widget ler dados do app e um App Group, mas a conta
 /// gratuita da Apple nao pode registrar App Groups. O grupo de Keychain compartilhado funciona com o perfil
 /// gratuito (que traz o curinga "TIME.*") e e igualmente privado: so apps do mesmo time leem.
-/// Guarda so o resumo do widget (agua do dia), nunca dados sensiveis.
+/// Guarda so o resumo do widget (agua do dia, meta, sequencia e o primeiro nome) e a fila de toques do botao;
+/// nada de saude alem disso. Os itens do Keychain sobrevivem a desinstalacao do app.
 struct KeychainStorage: KeyValueStorage {
     static let sharedGroupSuffix = WidgetSnapshot.keychainGroupSuffix
     private let service = "hidrata.shared"
