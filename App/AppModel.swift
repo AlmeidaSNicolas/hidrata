@@ -23,6 +23,8 @@ final class AppModel: ObservableObject {
     var sleep: TimeOfDay { profile?.sleep ?? Profile.defaultSleep }
 
     private let storage: KeyValueStorage
+    /// Onde ficam o resumo do widget e a fila de toques (Keychain compartilhado no app; em memoria nos testes).
+    private let widgetStore: KeyValueStorage
     private let calculator: GoalCalculator
     private var progress: DailyProgress?
     private(set) var engine: RewardsEngine?
@@ -32,8 +34,10 @@ final class AppModel: ObservableObject {
     private let profileKey = "hidrata.profile"
 
     init(storage: KeyValueStorage = UserDefaultsStorage(),
+         widgetStore: KeyValueStorage = KeychainStorage(),
          calculator: GoalCalculator = WeightBasedGoalCalculator()) {
         self.storage = storage
+        self.widgetStore = widgetStore
         self.calculator = calculator
         if let saved = storage.load(Profile.self, key: profileKey) { apply(saved) }
     }
@@ -172,8 +176,7 @@ final class AppModel: ObservableObject {
     /// as de dias que ja passaram so entram no historico. Depois tira da fila o que foi lancado.
     private func consumeWidgetTaps() {
         guard let p = profile, engine != nil else { return }
-        let store = KeychainStorage()
-        let taps = PendingBottles.load(from: store).taps.sorted()
+        let taps = PendingBottles.load(from: widgetStore).taps.sorted()
         guard !taps.isEmpty else { return }
         let calendar = Calendar.current, now = Date()
         for tap in taps {
@@ -183,7 +186,7 @@ final class AppModel: ObservableObject {
                 history?.addPastBottle(on: tap, bottleMl: p.bottleMl, goalMl: goalMl)
             }
         }
-        PendingBottles.remove(first: taps.count, from: store)
+        PendingBottles.remove(first: taps.count, from: widgetStore)
     }
 
     /// Grava o resumo do dia no grupo compartilhado e pede para os widgets se atualizarem.
@@ -191,7 +194,7 @@ final class AppModel: ObservableObject {
         guard let p = profile else { return }
         let snap = WidgetSnapshot(day: Calendar.current.startOfDay(for: Date()), goalMl: goalMl, bottleMl: p.bottleMl,
                                   bottles: bottles, streak: engine?.streak ?? 0, name: p.name)
-        snap.save(to: KeychainStorage())
+        snap.save(to: widgetStore)
         #if canImport(WidgetKit)
         WidgetCenter.shared.reloadAllTimelines()
         #endif
