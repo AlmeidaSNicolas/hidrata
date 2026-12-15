@@ -8,7 +8,8 @@
 <img src="https://img.shields.io/badge/Swift%205.9-0B1622?style=flat-square&logo=swift&logoColor=4DB2FF" alt="Swift 5.9" />
 <img src="https://img.shields.io/badge/SwiftUI-0B1622?style=flat-square&logo=swift&logoColor=4DB2FF" alt="SwiftUI" />
 <img src="https://img.shields.io/badge/iOS%2016%2B-0B1622?style=flat-square&logo=apple&logoColor=4DB2FF" alt="iOS 16+" />
-<img src="https://img.shields.io/badge/checks-122%20passing-0B1622?style=flat-square&logoColor=4DB2FF" alt="122 checks passing" />
+<img src="https://img.shields.io/badge/tests-29%20passing-0B1622?style=flat-square&logoColor=4DB2FF" alt="29 tests passing" />
+<img src="https://img.shields.io/badge/license-MIT-0B1622?style=flat-square&logoColor=4DB2FF" alt="MIT license" />
 
 **[What it is](#what-it-is)** · **[Screens](#screens)** · **[How points work](#how-points-work)** · **[How to run](#how-to-run)** · **[Decisions](DECISOES.md)**
 
@@ -73,7 +74,7 @@ Gotinha and the Water blue theme are free. You equip one skin and one theme at a
 |---|---|---|
 | [`Sources/HidrataCore/`](Sources/HidrataCore) | Pure Swift logic with no UI: profile validation, goal, daily progress, rewards, shop, reminders and storage | Checked |
 | [`Sources/HidrataChecks/`](Sources/HidrataChecks) | A command line program with 122 checks, so the logic can be verified without Xcode | Passing |
-| [`Tests/HidrataCoreTests/`](Tests/HidrataCoreTests) | The same cases written for Swift Testing | Not run yet, needs Xcode |
+| [`Tests/HidrataCoreTests/`](Tests/HidrataCoreTests) | The same cases written for Swift Testing | 29 tests passing |
 | [`App/`](App) | SwiftUI screens, theme, mascot drawn in code and notifications | Not compiled for iOS yet |
 | [`docs/assets/`](docs/assets) | The images in this README | Design previews |
 
@@ -94,7 +95,7 @@ swift run HidrataChecks
 
 The last command prints `122/122 verificacoes OK`. It works with only the Command Line Tools.
 
-With Xcode installed, run the Swift Testing suite:
+With Xcode installed, run the Swift Testing suite (29 tests):
 
 ```bash
 swift test
@@ -113,3 +114,7 @@ Xcode is free on the Mac App Store, and a free Apple ID is enough to install on 
 ## How it was built
 
 Most of the code was written with Claude Code (AI assistance)
+
+## License
+
+[MIT](LICENSE).
