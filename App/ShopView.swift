@@ -64,14 +64,17 @@ struct ShopView: View {
         return HStack(spacing: 14) {
             preview(item)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.name).font(.hd(.body, weight: .heavy)).foregroundStyle(palette.text)
+                Text(item.name).font(.hd(.callout, weight: .heavy)).foregroundStyle(palette.text)
+                    .lineLimit(2).minimumScaleFactor(0.85)
                 Text(subtitle(item, state))
                     .font(.hd(.footnote)).foregroundStyle(palette.secondaryText)
+                    .lineLimit(2).minimumScaleFactor(0.85)
             }
-            Spacer(minLength: 8)
+            .layoutPriority(1)
+            Spacer(minLength: 4)
             actionButton(item, state)
         }
-        .padding(14)
+        .padding(12)
         .background(palette.card, in: RoundedRectangle(cornerRadius: 20))
         .overlay(RoundedRectangle(cornerRadius: 20)
             .stroke(state == .equipped ? palette.button : palette.border, lineWidth: state == .equipped ? 2 : 1))
@@ -123,10 +126,11 @@ struct ShopView: View {
             let affordable = model.balance >= item.price
             Button("Comprar") { feedback = model.buy(item.id).map(Self.message) }
                 .font(.hd(.subheadline, weight: .heavy))
-                .foregroundStyle(palette.buttonText)
-                .frame(minWidth: 44, minHeight: 44).padding(.horizontal, 12)
-                .background(palette.button, in: RoundedRectangle(cornerRadius: 12))
-                .opacity(affordable ? 1 : 0.45)
+                // Sem saldo: fundo neutro e texto escuro (contraste legivel), em vez de botao apagado.
+                .foregroundStyle(affordable ? palette.buttonText : palette.secondaryText)
+                .frame(minWidth: 44, minHeight: 44).padding(.horizontal, 10)
+                .background(affordable ? palette.button : palette.track,
+                            in: RoundedRectangle(cornerRadius: 12))
                 .accessibilityLabel("Comprar \(item.name) por \(item.price) pontos")
                 .accessibilityHint(affordable ? "" : "Pontos insuficientes")
         }
