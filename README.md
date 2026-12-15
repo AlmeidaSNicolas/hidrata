@@ -8,7 +8,7 @@
 <img src="https://img.shields.io/badge/Swift%205.9-0B1622?style=flat-square&logo=swift&logoColor=4DB2FF" alt="Swift 5.9" />
 <img src="https://img.shields.io/badge/SwiftUI-0B1622?style=flat-square&logo=swift&logoColor=4DB2FF" alt="SwiftUI" />
 <img src="https://img.shields.io/badge/iOS%2016%2B-0B1622?style=flat-square&logo=apple&logoColor=4DB2FF" alt="iOS 16+" />
-<img src="https://img.shields.io/badge/tests-29%20passing-0B1622?style=flat-square&logoColor=4DB2FF" alt="29 tests passing" />
+<img src="https://img.shields.io/badge/tests-38%20passing-0B1622?style=flat-square&logoColor=4DB2FF" alt="38 tests passing" />
 <img src="https://img.shields.io/badge/license-MIT-0B1622?style=flat-square&logoColor=4DB2FF" alt="MIT license" />
 
 **[What it is](#what-it-is)** · **[Screens](#screens)** · **[How points work](#how-points-work)** · **[How to run](#how-to-run)** · **[Decisions](DECISOES.md)**
@@ -21,24 +21,31 @@ An iPhone app that turns drinking water into a game. You tell it your name, your
 
 | Part | What it does | State |
 |---|---|---|
-| Setup | Name, height and bottle size (accepts `1,89` and `1.89`) | Written, not run on a device yet |
+| Setup | Name, height, bottle size and your wake-up and bedtime (accepts `1,89` and `1.89`) | Run on the iOS simulator |
 | Daily goal | Estimates litres per day from height, rounded to 50 ml | Done and checked |
-| Today | Progress ring, bottle button, undo, streak and points | Written, not run on a device yet |
+| Today | Progress ring, bottle button, undo, streak and points | Run on the iOS simulator |
 | Rewards | Points per bottle, goal bonus and streak milestones | Done and checked |
-| Shop | Buy and equip Gotinha skins and colour themes | Written, not run on a device yet |
-| Reminders | Spreads the remaining bottles between wake-up and bedtime | Logic done and checked, notifications not run yet |
+| Shop | Buy and equip Gotinha skins and colour themes | Run on the iOS simulator |
+| Habits | Unlock study, running, gym and more with 15 or 30 days of hitting the water goal, buy them with points, tick them off once a day | Run on the iOS simulator |
+| Reminders | Spreads the bottles between your wake-up and bedtime, today and the next days | Logic checked, scheduling not seen on a real phone yet |
 
-> [!IMPORTANT]
-> The logic is checked, but the screens have **never been compiled for iOS or run on a simulator**. The images below are design previews drawn from the same layout and colours as the SwiftUI code, not screenshots of the running app.
+> [!NOTE]
+> The screens below are real captures from the iOS simulator (iPhone 18 Pro, iOS 27.3), taken by UI tests that tap through the app. Notifications are only scheduled in the simulator; they have not been seen arriving on a real phone yet.
 
 ## Screens
 
 <table>
 <tr>
-<td align="center"><img src="docs/assets/screen-setup.svg" width="240" alt="Setup screen with name, height and bottle size, and a daily goal of 2.75 litres." /><br /><sub>Setup</sub></td>
-<td align="center"><img src="docs/assets/screen-today.svg" width="240" alt="Today screen with a progress ring at 1.5 of 2.75 litres, the Gotinha mascot and a big button to log a bottle." /><br /><sub>Today</sub></td>
-<td align="center"><img src="docs/assets/screen-today-dark.svg" width="240" alt="The same today screen in dark mode." /><br /><sub>Today, dark mode</sub></td>
-<td align="center"><img src="docs/assets/screen-shop.svg" width="240" alt="Shop with a 520 point balance, Gotinha wearing glasses, and six items to buy or equip." /><br /><sub>Shop</sub></td>
+<td align="center"><img src="docs/screens-simulador/04b-config-horarios.png" width="200" alt="Setup screen with name, height, bottle chips, wake-up and bedtime and a daily goal of 2.75 litres." /><br /><sub>Setup</sub></td>
+<td align="center"><img src="docs/screens-simulador/08-hoje-meta-batida.png" width="200" alt="Today screen after hitting the daily goal." /><br /><sub>Today, goal hit</sub></td>
+<td align="center"><img src="docs/screens-simulador/43-dois-marcados.png" width="200" alt="Habits tab with two habits ticked for today and locked habits with progress bars." /><br /><sub>Habits</sub></td>
+<td align="center"><img src="docs/screens-simulador/22-loja-crown.png" width="200" alt="Shop with Gotinha wearing a crown." /><br /><sub>Shop</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screens-simulador/31-hoje-tema-ocean.png" width="200" alt="Today screen with the Ocean dark theme." /><br /><sub>Ocean theme</sub></td>
+<td align="center"><img src="docs/screens-simulador/31-hoje-tema-sunset.png" width="200" alt="Today screen with the Sunset theme." /><br /><sub>Sunset theme</sub></td>
+<td align="center"><img src="docs/screens-simulador/31-hoje-tema-mint.png" width="200" alt="Today screen with the Mint theme." /><br /><sub>Mint theme</sub></td>
+<td align="center"><img src="docs/screens-simulador/41-habitos-comprados.png" width="200" alt="Habits tab right after buying Study, Running and Gym." /><br /><sub>Habits bought</sub></td>
 </tr>
 </table>
 
@@ -72,11 +79,12 @@ Gotinha and the Water blue theme are free. You equip one skin and one theme at a
 
 | Folder | What it is | State |
 |---|---|---|
-| [`Sources/HidrataCore/`](Sources/HidrataCore) | Pure Swift logic with no UI: profile validation, goal, daily progress, rewards, shop, reminders and storage | Checked |
-| [`Sources/HidrataChecks/`](Sources/HidrataChecks) | A command line program with 122 checks, so the logic can be verified without Xcode | Passing |
-| [`Tests/HidrataCoreTests/`](Tests/HidrataCoreTests) | The same cases written for Swift Testing | 29 tests passing |
-| [`App/`](App) | SwiftUI screens, theme, mascot drawn in code and notifications | Not compiled for iOS yet |
-| [`docs/assets/`](docs/assets) | The images in this README | Design previews |
+| [`Sources/HidrataCore/`](Sources/HidrataCore) | Pure Swift logic with no UI: profile validation, goal, daily progress, rewards, shop, reminders, habits and storage | Checked |
+| [`Sources/HidrataChecks/`](Sources/HidrataChecks) | A command line program with 169 checks, so the logic can be verified without Xcode | Passing |
+| [`Tests/HidrataCoreTests/`](Tests/HidrataCoreTests) | The same cases written for Swift Testing | 38 tests passing |
+| [`App/`](App) | SwiftUI screens, theme, mascot drawn in code and notifications | Builds and runs on the simulator |
+| [`UITests/`](UITests) | UI tests that tap through setup, today, habits, shop and themes and save screenshots | Passing |
+| [`docs/`](docs) | Banner and the simulator captures used in this README | Real captures |
 
 The logic and the screens are separate on purpose. `HidrataCore` imports only Foundation, takes the calendar and the clock as parameters, and keeps the goal formula and the storage behind protocols, so the rules can be tested without a phone and swapped later.
 
@@ -93,9 +101,9 @@ swift build
 swift run HidrataChecks
 ```
 
-The last command prints `122/122 verificacoes OK`. It works with only the Command Line Tools.
+The last command prints `169/169 verificacoes OK`. It works with only the Command Line Tools.
 
-With Xcode installed, run the Swift Testing suite (29 tests):
+With Xcode installed, run the Swift Testing suite (38 tests):
 
 ```bash
 swift test
