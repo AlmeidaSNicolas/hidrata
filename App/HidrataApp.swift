@@ -1,0 +1,31 @@
+import SwiftUI
+import HidrataCore
+
+@main
+struct HidrataApp: App {
+    @StateObject private var model = AppModel()
+
+    var body: some Scene {
+        WindowGroup {
+            ThemedRoot {
+                if model.profile == nil {
+                    SetupView()
+                } else {
+                    RootTabs()
+                }
+            }
+            .environmentObject(model)
+        }
+    }
+}
+
+struct RootTabs: View {
+    var body: some View {
+        TabView {
+            MainView()
+                .tabItem { Label("Hoje", systemImage: "drop.fill") }
+            ShopView()
+                .tabItem { Label("Loja", systemImage: "bag.fill") }
+        }
+    }
+}

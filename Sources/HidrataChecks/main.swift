@@ -1,0 +1,211 @@
+// Verificador sem dependencia de XCTest/Swift Testing (que nao existem so com Command Line Tools).
+// Espelha os casos de Tests/HidrataCoreTests. Rode: swift run HidrataChecks
+import Foundation
+import HidrataCore
+
+var failures = 0
+var total = 0
+func check(_ cond: Bool, _ label: String, line: Int = #line) {
+    total += 1
+    if !cond { failures += 1; print("FALHA (linha \(line)): \(label)") }
+}
+func cal() -> Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }
+func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 0, _ mi: Int = 0) -> Date {
+    cal().date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: mi))!
+}
+func profile(_ n: String = "Ana", _ h: String = "1,70", _ b: String = "300") -> Result<Profile, ProfileError> {
+    do { return .success(try ProfileValidator.validate(name: n, heightText: h, bottleText: b)) }
+    catch { return .failure(error as! ProfileError) }
+}
+func err(_ n: String = "Ana", _ h: String = "1,70", _ b: String = "300") -> ProfileError? {
+    if case .failure(let e) = profile(n, h, b) { return e }; return nil
+}
+
+// Calculadora
+let calc = WeightBasedGoalCalculator()
+check(calc.dailyGoalMl(heightMeters: 1.89, weightKg: nil) == 2750, "1,89 m sem peso = 2750")
+check(calc.dailyGoalMl(heightMeters: 1.89, weightKg: 80) == 2800, "80 kg = 2800")
+for h in stride(from: 1.0, through: 2.5, by: 0.07) { check(calc.dailyGoalMl(heightMeters: h, weightKg: nil) % 50 == 0, "multiplo de 50 em \(h)") }
+let est = calc.dailyGoalMl(heightMeters: 1.89, weightKg: nil)
+for w in [0.0, -5, Double.nan] { check(calc.dailyGoalMl(heightMeters: 1.89, weightKg: w) == est, "peso invalido \(w) cai na estimativa") }
+
+// Validacao
+if case .success(let p) = profile("Ana", "1,89", "500") { check(p.heightMeters == 1.89, "virgula") } else { check(false, "virgula") }
+if case .success(let p) = profile("Ana", "1.89", "500") { check(p.heightMeters == 1.89, "ponto") } else { check(false, "ponto") }
+if case .success(let p) = profile("Ana", " 1,89 ", " 500 ") { check(p.bottleMl == 500, "espacos") } else { check(false, "espacos") }
+for n in ["João", "Conceição", "Inês Magalhães", "Raí", "Zoë", "  Ação  "] {
+    if case .success(let p) = profile(n) { check(p.name == n.trimmingCharacters(in: .whitespaces), "acento preservado: \(n)") }
+    else { check(false, "nome com acento rejeitado: \(n)") }
+}
+for n in ["", "   ", "\n\t"] { check(err(n) == .emptyName, "nome vazio") }
+for h in ["", "abc", "1,8,9", "1..8", "nan", "inf", "-1,8", "1,8m", "١,٨٩", ","] { check(err("Ana", h) == .invalidHeightFormat, "formato altura '\(h)'") }
+check(err("A", "1,00") == nil && err("A", "2,50") == nil, "limites altura")
+for h in ["0,99", "2,51", "0", "189"] { check(err("A", h) == .heightOutOfRange, "altura fora '\(h)'") }
+check(err("A", "1,7", "100") == nil && err("A", "1,7", "2000") == nil, "limites garrafa")
+for b in ["99", "2001", "0", "-300"] { check(err("A", "1,7", b) == .bottleOutOfRange, "garrafa fora '\(b)'") }
+for b in ["", "abc", "1,5", "300ml"] { check(err("A", "1,7", b) == .invalidBottleFormat, "formato garrafa '\(b)'") }
+
+// Progresso
+do {
+    var now = date(2026, 12, 15, 22)
+    let st = InMemoryStorage()
+    let p = DailyProgress(bottleMl: 500, goalMl: 2000, storage: st, calendar: cal(), now: { now })
+    check(p.bottles == 0 && !p.goalReached && p.bottlesRemaining == 4, "inicio")
+    p.addBottle(); p.addBottle()
+    check(p.consumedMl == 1000 && p.percent == 0.5 && p.bottlesRemaining == 2, "metade")
+    p.addBottle(); p.addBottle(); p.addBottle()
+    check(p.goalReached && p.percent == 1.0 && p.bottlesRemaining == 0, "meta batida e % limitado")
+    now = date(2026, 12, 15, 23, 59); check(p.bottles == 5, "mesmo dia")
+    let p2 = DailyProgress(bottleMl: 500, goalMl: 2000, storage: st, calendar: cal(), now: { now })
+    check(p2.bottles == 5, "persistencia entre instancias")
+    now = date(2026, 12, 16, 0, 1); check(p.bottles == 0, "zera na virada do dia")
+    p.removeBottle(); check(p.bottles == 0, "remover nao fica negativo")
+    p.addBottle(); check(p.bottles == 1, "conta no novo dia")
+    let z = DailyProgress(bottleMl: 0, goalMl: 0, storage: InMemoryStorage(), calendar: cal(), now: { now })
+    check(z.bottleMl == 1 && z.goalMl == 1, "protecao divisao por zero")
+    let q = DailyProgress(bottleMl: 300, goalMl: 1000, storage: InMemoryStorage(), calendar: cal(), now: { now })
+    check(q.bottlesRemaining == 4, "faltam arredonda pra cima")
+}
+
+// Lembretes
+do {
+    let wake = TimeOfDay(hour: 8, minute: 0), sleep = TimeOfDay(hour: 22, minute: 0)
+    let t = try! ReminderScheduler.times(wake: wake, sleep: sleep, bottlesRemaining: 6, now: date(2026, 12, 15, 6), calendar: cal())
+    check(t.count == 6 && t.allSatisfy { $0 > date(2026, 12, 15, 8) && $0 < date(2026, 12, 15, 22) }, "6 lembretes dentro da janela")
+    let gaps = zip(t, t.dropFirst()).map { $1.timeIntervalSince($0) }
+    check(gaps.allSatisfy { abs($0 - gaps[0]) < 0.001 }, "espacamento igual")
+    let now = date(2026, 12, 15, 15)
+    let t2 = try! ReminderScheduler.times(wake: wake, sleep: sleep, bottlesRemaining: 3, now: now, calendar: cal())
+    check(t2.count == 3 && t2.allSatisfy { $0 > now }, "comeca de agora")
+    check((try! ReminderScheduler.times(wake: wake, sleep: sleep, bottlesRemaining: 0, now: now, calendar: cal())).isEmpty, "nada faltando")
+    check((try! ReminderScheduler.times(wake: wake, sleep: sleep, bottlesRemaining: 3, now: date(2026, 12, 15, 23), calendar: cal())).isEmpty, "depois de dormir")
+    check((try! ReminderScheduler.times(wake: wake, sleep: sleep, bottlesRemaining: -2, now: now, calendar: cal())).isEmpty, "negativo")
+    func e(_ w: TimeOfDay, _ s: TimeOfDay) -> ReminderError? {
+        do { _ = try ReminderScheduler.times(wake: w, sleep: s, bottlesRemaining: 3, now: now, calendar: cal()); return nil } catch { return error as? ReminderError }
+    }
+    check(e(sleep, wake) == .sleepNotAfterWake, "dormir antes de acordar")
+    check(e(wake, wake) == .sleepNotAfterWake, "janela zero")
+    check(e(TimeOfDay(hour: 25, minute: 0), sleep) == .invalidTime, "hora invalida")
+}
+
+// Recompensas e loja
+func game(goal: Int = 1000, bottle: Int = 500, st: InMemoryStorage = InMemoryStorage(), clock: @escaping () -> Date)
+    -> (RewardsEngine, Shop, InMemoryStorage) {
+    let pr = DailyProgress(bottleMl: bottle, goalMl: goal, storage: st, calendar: cal(), now: clock)
+    let eng = RewardsEngine(progress: pr, storage: st, calendar: cal(), now: clock)
+    return (eng, Shop(engine: eng, storage: st), st)
+}
+do {
+    var now = date(2026, 12, 15, 10)
+    let (g, _, _) = game(clock: { now })
+    check(g.balance == 0 && g.streak == 0, "comeca zerado")
+    let e1 = g.addBottle()
+    check(g.balance == 10 && e1.pointsDelta == 10 && !e1.goalJustReached, "garrafa = 10 pontos")
+    let e2 = g.addBottle()
+    check(g.balance == 10 + 10 + 30 && e2.goalJustReached && g.streak == 1, "meta = +30 e streak 1")
+    g.addBottle()
+    check(g.balance == 10 + 10 + 30 + 10, "garrafa extra paga so garrafa (sem bonus 2x)")
+    g.settle(); g.settle()
+    check(g.balance == 60, "settle idempotente")
+    g.removeBottle()
+    check(g.balance == 50 && g.streak == 1, "desfazer extra devolve 10 e mantem meta")
+    g.removeBottle()
+    check(g.balance == 10 && g.streak == 0, "desfazer abaixo da meta perde bonus de meta e streak")
+    g.addBottle()
+    check(g.balance == 50 && g.streak == 1, "bater de novo apos desfazer: bonus uma vez so no liquido")
+    g.removeBottle(); g.removeBottle(); g.removeBottle()
+    check(g.balance == 0, "tudo desfeito = 0")
+    g.removeBottle()
+    check(g.balance == 0, "saldo nunca negativo ao desfazer sem garrafas")
+}
+do { // streak: dias seguidos, marcos, pular dia, virada de mes/ano
+    var now = date(2026, 12, 29, 9)
+    let (g, _, st) = game(clock: { now })
+    var bonuses: [Int?] = []
+    for _ in 0..<5 { // 29/12 .. 02/01 (virada de ano)
+        bonuses.append(g.addBottle().milestoneReached); bonuses.append(g.addBottle().milestoneReached)
+        now = now.addingTimeInterval(86400)
+    }
+    check(g.streak == 5, "streak atravessa virada de ano (5)")
+    check(bonuses.compactMap { $0 } == [3], "marco 3 pago uma vez")
+    check(g.balance == 5 * (20 + 30) + 50, "saldo apos 5 dias + marco 3")
+    // dia seguinte sem beber: streak ainda vale ate o fim do dia, depois quebra
+    check(g.streak == 5, "hoje sem meta ainda conta ate ontem")
+    now = now.addingTimeInterval(86400) // pulou um dia inteiro
+    check(g.streak == 0, "pular um dia quebra a sequencia")
+    g.addBottle(); g.addBottle()
+    check(g.streak == 1, "recomeca em 1")
+    let (g2, _, _) = game(st: st, clock: { now })
+    check(g2.streak == 1 && g2.balance == g.balance, "persistencia entre instancias")
+}
+do { // marco de 15 dias e desfazer revoga o marco
+    var now = date(2027, 2, 20, 9) // atravessa fim de fevereiro (nao bissexto)
+    let (g, _, _) = game(clock: { now })
+    var hit15 = false
+    for d in 1...15 {
+        g.addBottle()
+        let ev = g.addBottle()
+        if ev.milestoneReached == 15 { hit15 = true }
+        if d < 15 { now = now.addingTimeInterval(86400) }
+    }
+    check(hit15 && g.streak == 15, "marco de 15 dias existe")
+    let before = g.balance
+    g.removeBottle()
+    check(g.streak == 14 && g.balance == before - 10 - 30 - 400, "desfazer no dia 15 perde garrafa+meta+marco")
+    check(g.nextMilestone?.days == 15 && g.nextMilestone?.remaining == 1, "proximo marco")
+    g.addBottle()
+    check(g.balance == before && g.streak == 15, "refazer devolve o marco uma vez")
+}
+do { // fuso: meia-noite local, nao UTC
+    var sp = Calendar(identifier: .gregorian); sp.timeZone = TimeZone(identifier: "America/Sao_Paulo")!
+    var now = sp.date(from: DateComponents(year: 2026, month: 12, day: 15, hour: 23, minute: 30))!
+    let st = InMemoryStorage()
+    let pr = DailyProgress(bottleMl: 500, goalMl: 500, storage: st, calendar: sp, now: { now })
+    let eng = RewardsEngine(progress: pr, storage: st, calendar: sp, now: { now })
+    eng.addBottle()
+    now = sp.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 0, minute: 30))!
+    check(eng.streak == 1, "23:30 -> 00:30 local: ontem ainda conta")
+    eng.addBottle()
+    check(eng.streak == 2, "novo dia local conta como dia seguinte")
+}
+do { // loja
+    var now = date(2026, 12, 15, 10)
+    let (g, shop, st) = game(clock: { now })
+    let glasses = ShopCatalog.item(id: "skin_glasses")!
+    check(shop.catalog.count == 8 && ShopCatalog.items.filter { $0.price > 0 }.count == 6, "6 itens a venda + 2 padrao")
+    check(shop.state(of: ShopCatalog.item(id: ShopCatalog.defaultSkinId)!) == .equipped, "padrao equipado")
+    do { try shop.buy("skin_glasses"); check(false, "devia falhar sem saldo") } catch { check(error as? ShopError == .insufficientPoints, "saldo insuficiente") }
+    check(shop.state(of: glasses) == .forSale && g.balance == 0, "falha nao cobra nem entrega")
+    do { try shop.buy("nao_existe"); check(false, "id") } catch { check(error as? ShopError == .unknownItem, "item desconhecido") }
+    do { try shop.equip("skin_glasses"); check(false, "equip") } catch { check(error as? ShopError == .notOwned, "equipar sem ter comprado") }
+    // juntar 150+ pontos: 4 dias (20+30 por dia = 50, + marco 3 = 50) = 250
+    for _ in 0..<4 { g.addBottle(); g.addBottle(); now = now.addingTimeInterval(86400) }
+    check(g.balance == 250 && shop.canAfford(glasses), "saldo 250 apos 4 dias")
+    do { try shop.buy("skin_glasses") } catch { check(false, "compra deveria passar") }
+    check(g.balance == 100 && shop.state(of: glasses) == .owned, "comprou: -150 e item seu")
+    do { try shop.buy("skin_glasses"); check(false, "recompra") } catch { check(error as? ShopError == .alreadyOwned, "compra repetida") }
+    check(g.balance == 100, "compra repetida nao cobra")
+    do { try shop.equip("skin_glasses") } catch { check(false, "equip") }
+    check(shop.state(of: glasses) == .equipped && shop.equippedId(for: .skin) == "skin_glasses", "equipado")
+    check(shop.equippedId(for: .theme) == ShopCatalog.defaultThemeId, "um item por categoria: tema segue padrao")
+    do { try shop.equip(ShopCatalog.defaultSkinId) } catch { check(false, "voltar ao padrao") }
+    check(shop.state(of: glasses) == .owned, "desequipa ao trocar")
+    // persistencia
+    let shop2 = Shop(engine: g, storage: st)
+    check(shop2.state(of: glasses) == .owned, "compras persistem")
+    // desfazer depois de gastar: saldo clampa em 0, item fica
+    g.removeBottle()
+    check(g.balance >= 0, "saldo nao negativo apos gastar e desfazer")
+}
+do { // dado salvo corrompido / item removido do catalogo
+    let st = InMemoryStorage()
+    struct FakeShop: Codable { var owned: [String]; var equipped: [String: String] }
+    st.save(FakeShop(owned: ["skin_fantasma"], equipped: ["skin": "skin_fantasma", "theme": "skin_glasses"]), key: "hidrata.shop")
+    let now = date(2026, 12, 15)
+    let (_, shop, _) = game(st: st, clock: { now })
+    check(shop.equippedId(for: .skin) == ShopCatalog.defaultSkinId, "equipado inexistente cai no padrao")
+    check(shop.equippedId(for: .theme) == ShopCatalog.defaultThemeId, "item de outra categoria nao serve de tema")
+}
+
+print("\(total - failures)/\(total) verificacoes OK")
+exit(failures == 0 ? 0 : 1)
