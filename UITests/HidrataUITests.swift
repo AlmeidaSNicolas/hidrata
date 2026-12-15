@@ -1,0 +1,132 @@
+import XCTest
+
+/// Roteiro de interface: toca nos botoes e salva capturas de tela em SHOTS_DIR.
+/// Rodar com TEST_RUNNER_SHOTS_DIR=/caminho xcodebuild test ... (ver README).
+class HidrataUITestCase: XCTestCase {
+    var app: XCUIApplication!
+    let dir = ProcessInfo.processInfo.environment["SHOTS_DIR"] ?? NSTemporaryDirectory()
+
+    override func setUp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launch()
+    }
+
+    func shot(_ name: String) {
+        Thread.sleep(forTimeInterval: 0.6)   // deixa animacoes terminarem
+        let data = XCUIScreen.main.screenshot().pngRepresentation
+        try? data.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+    }
+
+    func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        if !element.waitForExistence(timeout: 8) {
+            shot("FALHA")
+            try? app.debugDescription.write(toFile: dir + "/FALHA.txt", atomically: true, encoding: .utf8)
+            XCTFail("nao achei \(element)", file: file, line: line)
+            return
+        }
+        element.tap()
+    }
+
+    func button(startingWith prefix: String, containing text: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", prefix, text)).firstMatch
+    }
+}
+
+final class SetupAndTodayTests: HidrataUITestCase {
+    func testSetupThenToday() {
+        shot("01-config-vazia")
+
+        tap(app.textFields["nameField"])
+        app.textFields["nameField"].typeText("Nicolas")
+        tap(app.textFields["heightField"])
+        app.textFields["heightField"].typeText("1,89")
+        shot("02-config-digitando")
+
+        app.scrollViews.firstMatch.swipeDown()   // fecha o teclado
+        let goal = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "2,75 L")).firstMatch
+        XCTAssertTrue(goal.waitForExistence(timeout: 5), "cartao da meta deveria mostrar 2,75 L")
+        tap(app.buttons["bottle-750"])
+        shot("03-config-garrafa-750")
+        tap(app.buttons["bottle-500"])
+        shot("04-config-garrafa-500")
+        app.scrollViews.firstMatch.swipeUp()
+        let summary = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "14 h acordado")).firstMatch
+        XCTAssertTrue(summary.waitForExistence(timeout: 5), "resumo do dia deveria dizer 14 h acordado (08:00 a 22:00)")
+        shot("04b-config-horarios")
+        tap(app.buttons["startButton"])
+
+        let drink = app.buttons["Registrar uma garrafa de 500 mililitros"]
+        XCTAssertTrue(drink.waitForExistence(timeout: 8))
+        shot("05-hoje-inicio")
+        for _ in 0..<3 { drink.tap() }
+        shot("06-hoje-3-garrafas")
+        app.buttons["Desfazer"].tap()
+        shot("07-hoje-desfez-1")
+        for _ in 0..<4 { drink.tap() }
+        shot("08-hoje-meta-batida")
+
+        tap(app.tabBars.buttons["Loja"])
+        shot("09-loja-com-90-pontos")
+        tap(button(startingWith: "Comprar", containing: "óculos"))
+        shot("10-loja-pontos-insuficientes")
+    }
+}
+
+final class ShopAndThemesTests: HidrataUITestCase {
+    func testBuyEquipAndThemes() {
+        let drink = app.buttons["Registrar uma garrafa de 500 mililitros"]
+        XCTAssertTrue(drink.waitForExistence(timeout: 8))
+        for _ in 0..<3 { drink.tap() }
+        shot("20-hoje-tema-padrao")
+
+        tap(app.tabBars.buttons["Loja"])
+        shot("21-loja-tema-padrao")
+
+        for (n, item) in [("glasses", "óculos"), ("cap", "boné"), ("crown", "coroa")] {
+            tap(button(startingWith: "Comprar", containing: item))
+            tap(button(startingWith: "Equipar", containing: item))
+            shot("22-loja-\(n)")
+            tap(app.tabBars.buttons["Hoje"])
+            shot("23-hoje-\(n)")
+            tap(app.tabBars.buttons["Loja"])
+        }
+
+        for (n, item) in [("ocean", "Oceano"), ("sunset", "Pôr do sol"), ("mint", "Menta")] {
+            tap(button(startingWith: "Comprar", containing: item))
+            tap(button(startingWith: "Equipar", containing: item))
+            shot("30-loja-tema-\(n)")
+            tap(app.tabBars.buttons["Hoje"])
+            shot("31-hoje-tema-\(n)")
+            tap(app.tabBars.buttons["Loja"])
+        }
+    }
+}
+
+final class HabitsTabTests: HidrataUITestCase {
+    func testBuyAndCheckHabits() {
+        tap(app.tabBars.buttons["Hábitos"])
+        XCTAssertTrue(app.descendants(matching: .any)["noHabits"].waitForExistence(timeout: 5), "sem habitos no comeco")
+        shot("40-habitos-vazio")
+
+        for item in ["Estudar", "Correr", "Academia"] {
+            tap(button(startingWith: "Comprar hábito", containing: item))
+        }
+        shot("41-habitos-comprados")
+
+        tap(app.buttons["habit-check-habit_study"])
+        shot("42-habito-estudar-marcado")
+        tap(app.buttons["habit-check-habit_run"])
+        shot("43-dois-marcados")
+        tap(app.buttons["habit-check-habit_run"])   // desmarca
+        shot("44-correr-desmarcado")
+
+        let streak = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@ OR identifier CONTAINS %@", "1 dia seguido", "1 dia seguido")).firstMatch
+        XCTAssertTrue(streak.waitForExistence(timeout: 5), "estudar deveria mostrar 1 dia seguido")
+        app.swipeUp()
+        shot("45-habitos-loja")
+    }
+}
