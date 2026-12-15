@@ -261,5 +261,55 @@ do {
     check(done.count == 6 && done.allSatisfy { $0 > date(2026, 12, 16, 8) }, "meta batida hoje: so os dias seguintes")
 }
 
+// Habitos
+do {
+    var now = date(2026, 12, 1, 10)
+    let (g, shop, st) = game(clock: { now })
+    let h = HabitsEngine(engine: g, storage: st, calendar: cal(), now: { now })
+    let study = HabitCatalog.items[0], run = HabitCatalog.items[1], gym = HabitCatalog.items[2], read = HabitCatalog.items[3]
+    check(HabitCatalog.items.count == 6 && Set(HabitCatalog.items.map(\.id)).count == 6, "catalogo de habitos")
+    check(HabitCatalog.items.allSatisfy { $0.price > 0 && !$0.symbol.isEmpty && [15, 30].contains($0.requiredStreak) }, "habitos: preco, simbolo e marco")
+    check(h.state(of: study) == .locked(daysLeft: 15), "sem sequencia: bloqueado")
+    do { try h.buy(study.id); check(false, "compra bloqueada") }
+    catch { check(error as? HabitError == .locked(requiredStreak: 15, currentStreak: 0), "bloqueado pela sequencia") }
+    for _ in 0..<14 { g.addBottle(); g.addBottle(); now = now.addingTimeInterval(86400) }
+    check(g.streak == 14 && h.state(of: study) == .locked(daysLeft: 1), "14 dias: falta 1")
+    g.addBottle(); g.addBottle()
+    check(g.streak == 15 && h.state(of: study) == .forSale, "15 dias libera a compra")
+    h.syncUnlocks()
+    let before = g.balance
+    check(before == 1350, "saldo apos 15 dias = \(before)")
+    do { try h.buy(study.id) } catch { check(false, "compra deveria passar") }
+    check(g.balance == before - 300 && h.state(of: study) == .owned && h.owned.map(\.id) == [study.id], "comprou habito")
+    do { try h.buy(study.id); check(false, "recompra") } catch { check(error as? HabitError == .alreadyOwned, "habito repetido") }
+    check(g.balance == before - 300, "recompra nao cobra")
+    do { try h.buy(read.id); check(false, "30 dias") }
+    catch { check(error as? HabitError == .locked(requiredStreak: 30, currentStreak: 15), "ler pede 30 dias") }
+    do { try shop.buy("theme_mint") } catch { check(false, "tema") }
+    do { try h.buy(run.id); check(false, "sem saldo") } catch { check(error as? HabitError == .insufficientPoints, "sem pontos") }
+    check(h.state(of: run) == .forSale && g.balance == 250, "sem saldo: nada cobrado")
+
+    // check diario (sim/nao, com sequencia propria)
+    check(!h.isChecked(study.id) && h.streak(for: study.id) == 0, "comeca sem marca")
+    check(try! h.toggleCheck(study.id) == true && h.isChecked(study.id) && h.streak(for: study.id) == 1, "marcou hoje")
+    check(try! h.toggleCheck(study.id) == false && !h.isChecked(study.id) && h.streak(for: study.id) == 0, "desmarcou")
+    _ = try! h.toggleCheck(study.id)
+    now = now.addingTimeInterval(86400)
+    check(!h.isChecked(study.id) && h.streak(for: study.id) == 1, "dia novo: desmarcado, sequencia conta ate ontem")
+    _ = try! h.toggleCheck(study.id)
+    check(h.streak(for: study.id) == 2 && h.totalChecks(for: study.id) == 2, "2 dias seguidos")
+    let rec = h.recentDays(for: study.id)
+    check(rec.count == 7 && rec[6].done && rec[5].done && !rec[4].done, "ultimos 7 dias")
+    check(cal().isDate(rec[6].date, inSameDayAs: now), "o ultimo dia e hoje")
+    check(g.balance == 250, "habito nao rende pontos")
+    let h2 = HabitsEngine(engine: g, storage: st, calendar: cal(), now: { now })
+    check(h2.owned.map(\.id) == [study.id] && h2.streak(for: study.id) == 2, "habitos persistem")
+    do { _ = try h.toggleCheck(run.id); check(false, "sem comprar") } catch { check(error as? HabitError == .notOwned, "marcar sem ter") }
+    do { _ = try h.toggleCheck("habit_fantasma"); check(false, "desconhecido") } catch { check(error as? HabitError == .unknownHabit, "habito desconhecido") }
+    now = now.addingTimeInterval(3 * 86400)
+    check(h.streak(for: study.id) == 0, "pulou dias: sequencia do habito zera")
+    check(g.streak == 0 && h.state(of: gym) == .forSale, "desbloqueio fica mesmo sem sequencia de agua")
+}
+
 print("\(total - failures)/\(total) verificacoes OK")
 exit(failures == 0 ? 0 : 1)
