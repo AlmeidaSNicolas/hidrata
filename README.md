@@ -112,4 +112,4 @@ Xcode is free on the Mac App Store, and a free Apple ID is enough to install on 
 
 ## How it was built
 
-Most of the code was written with Claude Code (AI assistance), and I review the decisions. I chose the product, the mascot and the rules above, and the open decisions are tracked in [DECISOES.md](DECISOES.md). That is why the checks and the "not run yet" labels above are there: they say what has been proven and what has not.
+Most of the code was written with Claude Code (AI assistance)
