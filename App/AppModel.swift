@@ -53,6 +53,7 @@ final class AppModel: ObservableObject {
 
     /// Chame ao abrir o app / voltar ao primeiro plano (pega a virada do dia).
     func refresh() {
+        consumeWidgetTaps()
         engine?.settle()   // reconcilia pontos com as garrafas (virada de dia, meta alterada)
         habits?.syncUnlocks()
         bottles = progress?.bottles ?? 0
@@ -165,6 +166,24 @@ final class AppModel: ObservableObject {
         streak = engine?.streak ?? 0
         skinId = shop?.equippedId(for: .skin) ?? ShopCatalog.defaultSkinId
         themeId = shop?.equippedId(for: .theme) ?? ShopCatalog.defaultThemeId
+    }
+
+    /// Lanca de verdade as garrafas tocadas no widget: as de hoje entram no progresso (com pontos e meta);
+    /// as de dias que ja passaram so entram no historico. Depois tira da fila o que foi lancado.
+    private func consumeWidgetTaps() {
+        guard let p = profile, engine != nil else { return }
+        let store = KeychainStorage()
+        let taps = PendingBottles.load(from: store).taps.sorted()
+        guard !taps.isEmpty else { return }
+        let calendar = Calendar.current, now = Date()
+        for tap in taps {
+            if calendar.isDate(tap, inSameDayAs: now) {
+                engine?.addBottle()
+            } else {
+                history?.addPastBottle(on: tap, bottleMl: p.bottleMl, goalMl: goalMl)
+            }
+        }
+        PendingBottles.remove(first: taps.count, from: store)
     }
 
     /// Grava o resumo do dia no grupo compartilhado e pede para os widgets se atualizarem.

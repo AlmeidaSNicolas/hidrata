@@ -29,12 +29,47 @@ private extension View {
     }
 }
 
-/// O desenho de cada tamanho de widget. Recebe os dados e o instante (para virar o dia sozinho).
-struct HidrataWidgetView: View {
+/// Como o botao "+ garrafa" deve parecer (a acao em si e do `AddBottleControl`, que so existe na extensao).
+struct AddBottleStyle {
+    let compact: Bool        // true: so o "+" num circulo; false: "+ garrafa" numa pilula
+    let tint: Color
+    let foreground: Color
+}
+
+/// O visual do botao, sem a acao: usado pelo widget (dentro de um Button(intent:)) e pelos testes de desenho.
+struct AddBottleLabel: View {
+    let style: AddBottleStyle
+
+    var body: some View {
+        Group {
+            if style.compact {
+                Text("+").font(.system(size: 22, weight: .heavy, design: .rounded))
+                    .frame(width: 32, height: 32)
+            } else {
+                Text("+ garrafa").font(.system(.footnote, design: .rounded, weight: .heavy))
+                    .padding(.horizontal, 14).frame(height: 32)
+            }
+        }
+        .foregroundStyle(style.foreground)
+        .background(style.tint, in: Capsule())
+        .accessibilityLabel("Beber uma garrafa")
+    }
+}
+
+/// O desenho de cada tamanho de widget. Recebe os dados e o instante (para virar o dia sozinho) e uma funcao
+/// que desenha o botao de garrafa (nos widgets da tela inicial).
+struct HidrataWidgetView<AddButton: View>: View {
     let snapshot: WidgetSnapshot?
     let date: Date
     let family: WidgetFamily
+    let addButton: (AddBottleStyle) -> AddButton
     @Environment(\.colorScheme) private var scheme
+
+    private var addStyle: AddBottleStyle {
+        AddBottleStyle(compact: family == .systemSmall,
+                       tint: percent >= 1 ? colors.turquoise : colors.water,
+                       foreground: Color(hex: 0x0F2740))
+    }
 
     private var colors: WidgetColors { WidgetColors(dark: scheme == .dark) }
 
@@ -64,9 +99,9 @@ struct HidrataWidgetView: View {
         let n = s.bottlesRemaining(on: date)
         return n == 1 ? "Falta 1 garrafa" : "Faltam \(n) garrafas"
     }
-    private var streakText: String {
+    private var streakShort: String {
         let n = snapshot?.streak(on: date) ?? 0
-        return n == 0 ? "Comece sua sequência" : (n == 1 ? "1 dia seguido" : "\(n) dias seguidos")
+        return n == 1 ? "1 dia" : "\(n) dias"
     }
 
     // MARK: pecas
@@ -104,12 +139,16 @@ struct HidrataWidgetView: View {
 
     @ViewBuilder private var small: some View {
         if snapshot == nil { empty } else {
-            VStack(spacing: 8) {
-                ring(96, line: 11)
-                Text(amountText)
-                    .font(.system(.footnote, design: .rounded, weight: .heavy))
-                    .foregroundStyle(colors.text)
-                    .minimumScaleFactor(0.8).lineLimit(1)
+            VStack(spacing: 6) {
+                ring(88, line: 10)
+                HStack(spacing: 6) {
+                    Text(amountText)
+                        .font(.system(.footnote, design: .rounded, weight: .heavy))
+                        .foregroundStyle(colors.text)
+                        .minimumScaleFactor(0.7).lineLimit(1)
+                    Spacer(minLength: 0)
+                    addButton(addStyle)
+                }
             }
         }
     }
@@ -118,19 +157,23 @@ struct HidrataWidgetView: View {
         if snapshot == nil { empty } else {
             HStack(spacing: 18) {
                 ring(112, line: 12)
-                VStack(alignment: .leading, spacing: 5) {
-                    Text("Hidrata").font(.system(.caption, design: .rounded, weight: .heavy))
-                        .foregroundStyle(colors.secondary)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text("Hidrata").font(.system(.caption, design: .rounded, weight: .heavy))
+                            .foregroundStyle(colors.secondary)
+                        Spacer(minLength: 4)
+                        HStack(spacing: 4) {
+                            Image(systemName: "flame.fill").foregroundStyle(colors.flame)
+                            Text(streakShort).foregroundStyle(colors.secondary)
+                        }
+                        .font(.system(.caption, design: .rounded, weight: .bold))
+                    }
                     Text(amountText).font(.system(.title3, design: .rounded, weight: .heavy))
                         .foregroundStyle(colors.text)
                         .minimumScaleFactor(0.7).lineLimit(1)
                     Text(remainingText).font(.system(.subheadline, design: .rounded, weight: .semibold))
                         .foregroundStyle(percent >= 1 ? colors.turquoise : colors.secondary)
-                    HStack(spacing: 5) {
-                        Image(systemName: "flame.fill").foregroundStyle(colors.flame)
-                        Text(streakText).foregroundStyle(colors.secondary)
-                    }
-                    .font(.system(.caption, design: .rounded, weight: .bold))
+                    addButton(addStyle).padding(.top, 2)
                 }
                 Spacer(minLength: 0)
             }

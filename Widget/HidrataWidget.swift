@@ -10,8 +10,10 @@ struct HidrataEntry: TimelineEntry {
 /// Le o resumo que o app grava no grupo compartilhado. Gera duas entradas: agora e a meia-noite,
 /// para o anel zerar na virada do dia mesmo que o app nao seja aberto.
 struct HidrataProvider: TimelineProvider {
-    private func load() -> WidgetSnapshot? {
-        WidgetSnapshot.load(from: KeychainStorage())
+    /// O resumo do app mais as garrafas tocadas no widget que o app ainda nao lancou.
+    private func load(at date: Date) -> WidgetSnapshot? {
+        let store = KeychainStorage()
+        return WidgetSnapshot.load(from: store)?.applying(pending: PendingBottles.load(from: store).taps, on: date)
     }
 
     func placeholder(in context: Context) -> HidrataEntry {
@@ -19,12 +21,12 @@ struct HidrataProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (HidrataEntry) -> Void) {
-        completion(HidrataEntry(date: Date(), snapshot: context.isPreview ? .sample() : load()))
+        completion(HidrataEntry(date: Date(), snapshot: context.isPreview ? .sample() : load(at: Date())))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<HidrataEntry>) -> Void) {
         let now = Date()
-        let snapshot = load()
+        let snapshot = load(at: now)
         let midnight = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: now)) ?? now.addingTimeInterval(86400)
         let entries = [HidrataEntry(date: now, snapshot: snapshot), HidrataEntry(date: midnight, snapshot: snapshot)]
         completion(Timeline(entries: entries, policy: .after(midnight)))
@@ -36,7 +38,9 @@ struct HidrataEntryView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        HidrataWidgetView(snapshot: entry.snapshot, date: entry.date, family: family)
+        HidrataWidgetView(snapshot: entry.snapshot, date: entry.date, family: family) { style in
+            AddBottleControl(style: style)
+        }
     }
 }
 
