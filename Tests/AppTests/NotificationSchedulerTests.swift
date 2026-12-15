@@ -1,5 +1,6 @@
 import XCTest
 import UserNotifications
+import AVFoundation
 @testable import Hidrata
 
 /// Testa a ponte com o sistema: os lembretes viram notificacoes pendentes de verdade
@@ -83,5 +84,30 @@ final class NotificationSchedulerTests: XCTestCase {
         await replace(dates)
         let mine = await pending().filter { $0.identifier.hasPrefix(NotificationScheduler.prefix) }
         XCTAssertEqual(mine.count, 60)
+    }
+}
+
+/// Sem esta opcao o iOS descarta o lembrete quando o app esta aberto.
+final class ForegroundPresentationTests: XCTestCase {
+    func testShowsBannerAndSoundWhileTheAppIsOpen() {
+        XCTAssertTrue(ForegroundNotificationDelegate.presentationOptions.contains(.banner))
+        XCTAssertTrue(ForegroundNotificationDelegate.presentationOptions.contains(.sound))
+    }
+
+    func testDelegateIsInstalledAndKeptAlive() {
+        ForegroundNotificationDelegate.install()
+        XCTAssertTrue(UNUserNotificationCenter.current().delegate === ForegroundNotificationDelegate.shared)
+    }
+}
+
+/// O som do lembrete precisa estar dentro do app e respeitar o limite do iOS (30 s).
+final class ReminderSoundTests: XCTestCase {
+    func testDropSoundIsBundledAndShort() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "gota", withExtension: "caf"), "gota.caf fora do app")
+        XCTAssertTrue(NotificationScheduler.soundFileExists)
+        let file = try AVAudioFile(forReading: url)
+        let seconds = Double(file.length) / file.processingFormat.sampleRate
+        XCTAssertGreaterThan(seconds, 0.2)
+        XCTAssertLessThan(seconds, 30, "o iOS ignora som de notificacao com mais de 30 s")
     }
 }

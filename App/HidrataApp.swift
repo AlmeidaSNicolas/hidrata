@@ -5,6 +5,8 @@ import HidrataCore
 struct HidrataApp: App {
     @StateObject private var model = AppModel()
 
+    init() { ForegroundNotificationDelegate.install() }
+
     var body: some Scene {
         WindowGroup {
             ThemedRoot {

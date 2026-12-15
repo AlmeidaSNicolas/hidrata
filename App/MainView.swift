@@ -19,6 +19,7 @@ struct MainView: View {
                 gotinhaCard
                 drinkButton
                 footer
+                remindersCard
             }
             .padding(.horizontal, 24)
             .padding(.top, 16)
@@ -147,7 +148,50 @@ struct MainView: View {
         }
     }
 
+    private var remindersCard: some View {
+        let times = model.todayReminders
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: "bell.fill").foregroundStyle(palette.button)
+                Text("Lembretes de hoje")
+                    .font(.hd(.subheadline, weight: .heavy))
+                    .foregroundStyle(palette.text)
+                Spacer(minLength: 0)
+            }
+            if times.isEmpty {
+                Text(model.goalReached ? "Meta batida: sem mais lembretes hoje."
+                                       : "Sem mais lembretes hoje. Voltam amanhã às \(Self.clock(model.wake)).")
+                    .font(.hd(.footnote))
+                    .foregroundStyle(palette.secondaryText)
+            } else {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 72), spacing: 8)], alignment: .leading, spacing: 8) {
+                    ForEach(Array(times.enumerated()), id: \.offset) { index, date in
+                        Text(date.formatted(date: .omitted, time: .shortened))
+                            .font(.hd(.footnote, weight: index == 0 ? .heavy : .regular))
+                            .foregroundStyle(index == 0 ? palette.buttonText : palette.text)
+                            .frame(maxWidth: .infinity, minHeight: 32)
+                            .background(index == 0 ? palette.button : Color.clear, in: Capsule())
+                            .overlay(Capsule().stroke(palette.border, lineWidth: index == 0 ? 0 : 1))
+                    }
+                }
+            }
+            Text("Acordo às \(Self.clock(model.wake)) · durmo às \(Self.clock(model.sleep))\nO aviso toca o som da gota")
+                .font(.hd(.caption))
+                .foregroundStyle(palette.secondaryText)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(palette.card, in: RoundedRectangle(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(palette.border, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("remindersCard")
+    }
+
     // MARK: textos (puros, sem estado)
+
+    /// 8:05 -> "08:05".
+    static func clock(_ t: TimeOfDay) -> String { String(format: "%02d:%02d", t.hour, t.minute) }
+
 
     /// 1,5 -> "1,5"; 2,75 -> "2,75" (virgula, como no Brasil).
     static func liters(_ ml: Int) -> String {

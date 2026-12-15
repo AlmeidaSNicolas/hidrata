@@ -196,3 +196,67 @@ final class HistoryAndAchievementsTests: HidrataUITestCase {
         shot("73-conquistas-progresso")
     }
 }
+
+/// Capturas do cartao "Lembretes de hoje" nos tres estados. O perfil fica gravado entre as aberturas;
+/// `-HidrataTestNowHour 23` (so Debug) finge que ja passou da hora de dormir.
+final class RemindersCardTests: XCTestCase {
+    let dir = ProcessInfo.processInfo.environment["SHOTS_DIR"] ?? NSTemporaryDirectory()
+
+    private func shot(_ name: String) {
+        Thread.sleep(forTimeInterval: 0.6)
+        try? XCUIScreen.main.screenshot().pngRepresentation
+            .write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+    }
+
+    private func launch(nowHour: Int? = nil) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = nowHour.map { ["-HidrataTestNowHour", "\($0)"] } ?? []
+        app.launch()
+        return app
+    }
+
+    func testCardInThreeStates() {
+        continueAfterFailure = false
+        addUIInterruptionMonitor(withDescription: "permissao de notificacoes") { alert in
+            for label in ["Permitir", "Allow"] where alert.buttons[label].exists { alert.buttons[label].tap(); return true }
+            return false
+        }
+        var app = launch()
+        let name = app.textFields["nameField"]
+        if name.waitForExistence(timeout: 5) {
+            name.tap(); name.typeText("Nicolas")
+            let height = app.textFields["heightField"]
+            height.tap(); height.typeText("1,89")
+            app.staticTexts.firstMatch.tap()
+            app.buttons["bottle-500"].tap()
+            app.buttons["startButton"].tap()
+            app.tap()
+        }
+        XCTAssertTrue(app.tabBars.buttons["Hoje"].waitForExistence(timeout: 10))
+
+        // 1) proximos lembretes (relogio de verdade; o teste e feito de dia)
+        app.terminate(); app = launch(nowHour: 12)
+        let card = app.descendants(matching: .any)["remindersCard"]
+        app.swipeUp()
+        XCTAssertTrue(card.waitForExistence(timeout: 8), "cartao de lembretes")
+        shot("90-lembretes-proximos")
+
+        // 2) depois da hora de dormir
+        app.terminate(); app = launch(nowHour: 23)
+        app.swipeUp()
+        XCTAssertTrue(app.descendants(matching: .any)["remindersCard"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.descendants(matching: .any)["remindersCard"].label.contains("Voltam amanhã"),
+                      "depois de dormir o cartao diz quando voltam")
+        shot("91-lembretes-depois-de-dormir")
+
+        // 3) meta batida
+        app.terminate(); app = launch(nowHour: 12)
+        let drink = app.buttons["Registrar uma garrafa de 500 mililitros"]
+        XCTAssertTrue(drink.waitForExistence(timeout: 8))
+        for _ in 0..<6 { drink.tap() }
+        app.swipeUp()
+        XCTAssertTrue(app.descendants(matching: .any)["remindersCard"].label.contains("Meta batida"),
+                      "meta batida: sem mais lembretes")
+        shot("92-lembretes-meta-batida")
+    }
+}

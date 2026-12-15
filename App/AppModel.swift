@@ -202,6 +202,22 @@ final class AppModel: ObservableObject {
 
     func resetProfile() { profile = nil }
 
+    /// Lembretes que ainda vao tocar hoje (mesma conta que agenda as notificacoes). Vazio se a meta foi batida
+    /// ou se ja passou da hora de dormir.
+    var todayReminders: [Date] {
+        (try? ReminderScheduler.times(wake: wake, sleep: sleep, bottlesRemaining: bottlesRemaining, now: clockNow)) ?? []
+    }
+
+    /// "Agora" do cartao de lembretes. Em Debug, `-HidrataTestNowHour 23` finge que sao 23:00 (so para capturas de tela).
+    private var clockNow: Date {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-HidrataTestNowHour"), i + 1 < args.count, let h = Int(args[i + 1]),
+           let fake = Calendar.current.date(bySettingHour: h, minute: 0, second: 0, of: Date()) { return fake }
+        #endif
+        return Date()
+    }
+
     var consumedMl: Int { progress?.consumedMl ?? 0 }
     var percent: Double { progress?.percent ?? 0 }
     var goalReached: Bool { progress?.goalReached ?? false }
