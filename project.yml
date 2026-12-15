@@ -1,0 +1,101 @@
+name: Hidrata
+options:
+  bundleIdPrefix: dev.almeidasnicolas
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  HidrataCore:
+    path: .
+targets:
+  Hidrata:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+    dependencies:
+      - package: HidrataCore
+        product: HidrataCore
+      - target: HidrataWidget
+    entitlements:
+      path: Config/Hidrata.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)dev.almeidasnicolas.hidrata.shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.almeidasnicolas.hidrata
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Hidrata
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        SWIFT_VERSION: "5.9"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  HidrataWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    dependencies:
+      - package: HidrataCore
+        product: HidrataCore
+    entitlements:
+      path: Config/HidrataWidget.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)dev.almeidasnicolas.hidrata.shared
+    info:
+      path: Config/HidrataWidget-Info.plist
+      properties:
+        CFBundleDisplayName: Hidrata
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.almeidasnicolas.hidrata.widget
+        SWIFT_VERSION: "5.9"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+  HidrataTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/AppTests
+      - path: Widget/HidrataWidgetViews.swift
+      - path: Shared/KeychainStorage.swift
+    dependencies:
+      - package: HidrataCore
+        product: HidrataCore
+      - target: Hidrata
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.almeidasnicolas.hidrata.tests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.9"
+  HidrataUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: Hidrata
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.almeidasnicolas.hidrata.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.9"
+schemes:
+  Hidrata:
+    build:
+      targets:
+        Hidrata: all
+    test:
+      targets:
+        - HidrataUITests
+        - HidrataTests

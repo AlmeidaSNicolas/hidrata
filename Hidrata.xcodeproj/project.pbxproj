@@ -1,0 +1,791 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		02551775ECAFD2CA971160F4 /* KeychainStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34D86E9F0AA33753CC04653A /* KeychainStorageTests.swift */; };
+		0B726A31D8638BFACE51C1D7 /* HidrataCore in Frameworks */ = {isa = PBXBuildFile; productRef = 6ECD2C137C444890659A84CF /* HidrataCore */; };
+		0C302A1CF008D4BFA64C917D /* HidrataWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 113B61AC8D51C2CF0918A156 /* HidrataWidget.swift */; };
+		0D0881D1D66B4C2C115B5421 /* HidrataWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29697BD50074F2D01D03FB64 /* HidrataWidgetViews.swift */; };
+		27017D12986B77C8B87DF8A9 /* HidrataWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 706C4600DDB6F8778A756F42 /* HidrataWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		273CD9839496CE9C821219FB /* NotificationSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ECA42769CF9523BD78F6761 /* NotificationSchedulerTests.swift */; };
+		41118856E5B9C7F90C94D0A0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ACF6E4766817A1038FD6EEEB /* Assets.xcassets */; };
+		4120D078CB65EBA4A16CB540 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B09EE16C4AF2F3538EC1F23 /* SetupView.swift */; };
+		42EE4AC5C96A46C5A4E25187 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 940C9FAA470B2E6C9F7DC0CA /* AppModel.swift */; };
+		433188106B2D034CBDDD3B0E /* AddBottleIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8F4E1DF824CCF61D139D8F /* AddBottleIntent.swift */; };
+		5E506E4CE2C7DAE482AF729D /* gota.caf in Resources */ = {isa = PBXBuildFile; fileRef = 1C352E19DAAA36B923DB9C76 /* gota.caf */; };
+		5EB8060C2594B0B0DECA05F6 /* WidgetTapsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73386D52CEA1613B0357AB5 /* WidgetTapsTests.swift */; };
+		62910F9AAEE88162BD404B91 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8367386CFC4F76731AB0F6E4 /* MainView.swift */; };
+		703E08F0B2EC38FC7BF5BB19 /* HidrataApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFD5A6D78B3A4B0BCE533AD6 /* HidrataApp.swift */; };
+		83D053585D1BFF8E85D915B5 /* NotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9D188F199A205C8B562C92C /* NotificationScheduler.swift */; };
+		895FFBD0F9E1F382881A7DC8 /* HidrataUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52C9DDB17A872A959D1434A1 /* HidrataUITests.swift */; };
+		97B0AAA8D7169AA5E2F79435 /* KeychainStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD887D6030F7FA06705EE315 /* KeychainStorage.swift */; };
+		9CE26663DB93E55F6722D3A0 /* WidgetRenderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2129AA37A4C0C344A8D2645F /* WidgetRenderTests.swift */; };
+		A49408826C6F6544CA7CBE01 /* HidrataWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29697BD50074F2D01D03FB64 /* HidrataWidgetViews.swift */; };
+		B092F7E4D6DCC513633FE47F /* KeychainStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD887D6030F7FA06705EE315 /* KeychainStorage.swift */; };
+		B2E3901CD6A92222ECCDDF98 /* ShopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA47C85E60DF67CAFC901877 /* ShopView.swift */; };
+		B3E837B066044031A6693683 /* GotinhaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D98710E7049C0D74939837B /* GotinhaView.swift */; };
+		C46E49EDDB71FE6C0CF7A5C6 /* HabitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16F8621558EF22EDB5645E69 /* HabitsView.swift */; };
+		D480F9A29FD486E616979613 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C0C043BCEB590BCC45D824 /* HistoryView.swift */; };
+		D740723F45B1D67AC45C0DBA /* HidrataCore in Frameworks */ = {isa = PBXBuildFile; productRef = EE2570DB920D21941502E794 /* HidrataCore */; };
+		E1EA50929751F01C866D9E75 /* KeychainStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD887D6030F7FA06705EE315 /* KeychainStorage.swift */; };
+		E3C57396D9FE1513E7D6EBBA /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8BE7654C9873BD06DD11A66 /* Theme.swift */; };
+		F21D0E09C6287F8353014152 /* AchievementsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04A632FCC30F371065F21104 /* AchievementsView.swift */; };
+		F915E1B1ECC1E8C8CE15785B /* HidrataCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9E52E83B9AA414D3DDDDD4BE /* HidrataCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		2F548CA1CC385AF7003324C4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 49B40C6FC8B8428A2C5CE7A3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 768A79C9049566C7568BEA3D;
+			remoteInfo = Hidrata;
+		};
+		60B1257D234742316432E2B3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 49B40C6FC8B8428A2C5CE7A3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 768A79C9049566C7568BEA3D;
+			remoteInfo = Hidrata;
+		};
+		BD53A62AD273CE2C8B0C9537 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 49B40C6FC8B8428A2C5CE7A3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A86D127B969FD16503812D7A;
+			remoteInfo = HidrataWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		471D50D4915DABCCCAD9B76A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				27017D12986B77C8B87DF8A9 /* HidrataWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		04A632FCC30F371065F21104 /* AchievementsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementsView.swift; sourceTree = "<group>"; };
+		113B61AC8D51C2CF0918A156 /* HidrataWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HidrataWidget.swift; sourceTree = "<group>"; };
+		16F8621558EF22EDB5645E69 /* HabitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitsView.swift; sourceTree = "<group>"; };
+		1C352E19DAAA36B923DB9C76 /* gota.caf */ = {isa = PBXFileReference; path = gota.caf; sourceTree = "<group>"; };
+		1D8DEF597127B3DA57FB5ADB /* hidrata */ = {isa = PBXFileReference; lastKnownFileType = folder; name = hidrata; path = .; sourceTree = SOURCE_ROOT; };
+		20C0C043BCEB590BCC45D824 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		2129AA37A4C0C344A8D2645F /* WidgetRenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetRenderTests.swift; sourceTree = "<group>"; };
+		29697BD50074F2D01D03FB64 /* HidrataWidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HidrataWidgetViews.swift; sourceTree = "<group>"; };
+		34D86E9F0AA33753CC04653A /* KeychainStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStorageTests.swift; sourceTree = "<group>"; };
+		3CF11A7F9A212A10F9EFA6AC /* HidrataUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HidrataUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		52C9DDB17A872A959D1434A1 /* HidrataUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HidrataUITests.swift; sourceTree = "<group>"; };
+		5B09EE16C4AF2F3538EC1F23 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
+		5ECA42769CF9523BD78F6761 /* NotificationSchedulerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSchedulerTests.swift; sourceTree = "<group>"; };
+		6D98710E7049C0D74939837B /* GotinhaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GotinhaView.swift; sourceTree = "<group>"; };
+		706C4600DDB6F8778A756F42 /* HidrataWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = HidrataWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8367386CFC4F76731AB0F6E4 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+		84CA40FB2B9FCB1F29F99744 /* HidrataTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HidrataTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		940C9FAA470B2E6C9F7DC0CA /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		A9D188F199A205C8B562C92C /* NotificationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationScheduler.swift; sourceTree = "<group>"; };
+		ACF6E4766817A1038FD6EEEB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AD887D6030F7FA06705EE315 /* KeychainStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStorage.swift; sourceTree = "<group>"; };
+		AD8F4E1DF824CCF61D139D8F /* AddBottleIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddBottleIntent.swift; sourceTree = "<group>"; };
+		CA47C85E60DF67CAFC901877 /* ShopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopView.swift; sourceTree = "<group>"; };
+		DFD5A6D78B3A4B0BCE533AD6 /* HidrataApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HidrataApp.swift; sourceTree = "<group>"; };
+		F73386D52CEA1613B0357AB5 /* WidgetTapsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetTapsTests.swift; sourceTree = "<group>"; };
+		F8BE7654C9873BD06DD11A66 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		F946536C49637300EADED4AF /* Hidrata.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Hidrata.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		20623FC3351CD09D8EFF5E97 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D740723F45B1D67AC45C0DBA /* HidrataCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9C3B1702549417C5A3AAB79C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0B726A31D8638BFACE51C1D7 /* HidrataCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B9E69525986AF1224C139EDC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F915E1B1ECC1E8C8CE15785B /* HidrataCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0BC2F4F74248DC3F5C70728B /* AppTests */ = {
+			isa = PBXGroup;
+			children = (
+				34D86E9F0AA33753CC04653A /* KeychainStorageTests.swift */,
+				5ECA42769CF9523BD78F6761 /* NotificationSchedulerTests.swift */,
+				2129AA37A4C0C344A8D2645F /* WidgetRenderTests.swift */,
+				F73386D52CEA1613B0357AB5 /* WidgetTapsTests.swift */,
+			);
+			name = AppTests;
+			path = Tests/AppTests;
+			sourceTree = "<group>";
+		};
+		1B7D0C96EA0034E189D1BAAB /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				AD887D6030F7FA06705EE315 /* KeychainStorage.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		4658D0AA7A66AEDDEFC0C9E5 = {
+			isa = PBXGroup;
+			children = (
+				73A49D0AEAEE72CF9483B1A8 /* App */,
+				0BC2F4F74248DC3F5C70728B /* AppTests */,
+				75599FFEEA741AE5A1E6952C /* Packages */,
+				1B7D0C96EA0034E189D1BAAB /* Shared */,
+				9C30154385C4E85010331B49 /* UITests */,
+				CC184C675DB33F71A1DEA67F /* Widget */,
+				BE9FCCA51940743D7255B91B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		73A49D0AEAEE72CF9483B1A8 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				04A632FCC30F371065F21104 /* AchievementsView.swift */,
+				940C9FAA470B2E6C9F7DC0CA /* AppModel.swift */,
+				ACF6E4766817A1038FD6EEEB /* Assets.xcassets */,
+				6D98710E7049C0D74939837B /* GotinhaView.swift */,
+				16F8621558EF22EDB5645E69 /* HabitsView.swift */,
+				DFD5A6D78B3A4B0BCE533AD6 /* HidrataApp.swift */,
+				20C0C043BCEB590BCC45D824 /* HistoryView.swift */,
+				8367386CFC4F76731AB0F6E4 /* MainView.swift */,
+				A9D188F199A205C8B562C92C /* NotificationScheduler.swift */,
+				5B09EE16C4AF2F3538EC1F23 /* SetupView.swift */,
+				CA47C85E60DF67CAFC901877 /* ShopView.swift */,
+				F8BE7654C9873BD06DD11A66 /* Theme.swift */,
+				9A61FEC83F91C1FCCECC8683 /* Sounds */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		75599FFEEA741AE5A1E6952C /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				1D8DEF597127B3DA57FB5ADB /* hidrata */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		9A61FEC83F91C1FCCECC8683 /* Sounds */ = {
+			isa = PBXGroup;
+			children = (
+				1C352E19DAAA36B923DB9C76 /* gota.caf */,
+			);
+			path = Sounds;
+			sourceTree = "<group>";
+		};
+		9C30154385C4E85010331B49 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				52C9DDB17A872A959D1434A1 /* HidrataUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		BE9FCCA51940743D7255B91B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F946536C49637300EADED4AF /* Hidrata.app */,
+				84CA40FB2B9FCB1F29F99744 /* HidrataTests.xctest */,
+				3CF11A7F9A212A10F9EFA6AC /* HidrataUITests.xctest */,
+				706C4600DDB6F8778A756F42 /* HidrataWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		CC184C675DB33F71A1DEA67F /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				AD8F4E1DF824CCF61D139D8F /* AddBottleIntent.swift */,
+				113B61AC8D51C2CF0918A156 /* HidrataWidget.swift */,
+				29697BD50074F2D01D03FB64 /* HidrataWidgetViews.swift */,
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		28AEA3859E4C7456D0BFBAD6 /* HidrataTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8FC1A43BF61C952E7CFB9372 /* Build configuration list for PBXNativeTarget "HidrataTests" */;
+			buildPhases = (
+				CE975F46721406B1F90ECD08 /* Sources */,
+				B9E69525986AF1224C139EDC /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				106C8E84CE89B33C85E97A25 /* PBXTargetDependency */,
+			);
+			name = HidrataTests;
+			packageProductDependencies = (
+				9E52E83B9AA414D3DDDDD4BE /* HidrataCore */,
+			);
+			productName = HidrataTests;
+			productReference = 84CA40FB2B9FCB1F29F99744 /* HidrataTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		768A79C9049566C7568BEA3D /* Hidrata */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 64E738CF62CD69BFD277D6FF /* Build configuration list for PBXNativeTarget "Hidrata" */;
+			buildPhases = (
+				BBB967516C3E2661B9A9B08C /* Sources */,
+				AEE623459330FDB4D205E207 /* Resources */,
+				9C3B1702549417C5A3AAB79C /* Frameworks */,
+				471D50D4915DABCCCAD9B76A /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8ED339665242DB6AEE8CE62D /* PBXTargetDependency */,
+			);
+			name = Hidrata;
+			packageProductDependencies = (
+				6ECD2C137C444890659A84CF /* HidrataCore */,
+			);
+			productName = Hidrata;
+			productReference = F946536C49637300EADED4AF /* Hidrata.app */;
+			productType = "com.apple.product-type.application";
+		};
+		816160DFEE2A7BB889C74A12 /* HidrataUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EBBE9E62BC7493AE0D891B2A /* Build configuration list for PBXNativeTarget "HidrataUITests" */;
+			buildPhases = (
+				05AAEF90D46AF06CB5CD75ED /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				76F78A789FD1AC57B72CA87B /* PBXTargetDependency */,
+			);
+			name = HidrataUITests;
+			packageProductDependencies = (
+			);
+			productName = HidrataUITests;
+			productReference = 3CF11A7F9A212A10F9EFA6AC /* HidrataUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A86D127B969FD16503812D7A /* HidrataWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5B8F5E9B0FE9A337273F35BA /* Build configuration list for PBXNativeTarget "HidrataWidget" */;
+			buildPhases = (
+				DADE729ACA2B59469F5A1FA6 /* Sources */,
+				20623FC3351CD09D8EFF5E97 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HidrataWidget;
+			packageProductDependencies = (
+				EE2570DB920D21941502E794 /* HidrataCore */,
+			);
+			productName = HidrataWidget;
+			productReference = 706C4600DDB6F8778A756F42 /* HidrataWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		49B40C6FC8B8428A2C5CE7A3 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					816160DFEE2A7BB889C74A12 = {
+						TestTargetID = 768A79C9049566C7568BEA3D;
+					};
+				};
+			};
+			buildConfigurationList = D3B8FAB0FA56212E346A967A /* Build configuration list for PBXProject "Hidrata" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 4658D0AA7A66AEDDEFC0C9E5;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E086AE35A972BDA120765BDB /* XCLocalSwiftPackageReference "." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BE9FCCA51940743D7255B91B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				768A79C9049566C7568BEA3D /* Hidrata */,
+				A86D127B969FD16503812D7A /* HidrataWidget */,
+				28AEA3859E4C7456D0BFBAD6 /* HidrataTests */,
+				816160DFEE2A7BB889C74A12 /* HidrataUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AEE623459330FDB4D205E207 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				41118856E5B9C7F90C94D0A0 /* Assets.xcassets in Resources */,
+				5E506E4CE2C7DAE482AF729D /* gota.caf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		05AAEF90D46AF06CB5CD75ED /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				895FFBD0F9E1F382881A7DC8 /* HidrataUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BBB967516C3E2661B9A9B08C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F21D0E09C6287F8353014152 /* AchievementsView.swift in Sources */,
+				42EE4AC5C96A46C5A4E25187 /* AppModel.swift in Sources */,
+				B3E837B066044031A6693683 /* GotinhaView.swift in Sources */,
+				C46E49EDDB71FE6C0CF7A5C6 /* HabitsView.swift in Sources */,
+				703E08F0B2EC38FC7BF5BB19 /* HidrataApp.swift in Sources */,
+				D480F9A29FD486E616979613 /* HistoryView.swift in Sources */,
+				E1EA50929751F01C866D9E75 /* KeychainStorage.swift in Sources */,
+				62910F9AAEE88162BD404B91 /* MainView.swift in Sources */,
+				83D053585D1BFF8E85D915B5 /* NotificationScheduler.swift in Sources */,
+				4120D078CB65EBA4A16CB540 /* SetupView.swift in Sources */,
+				B2E3901CD6A92222ECCDDF98 /* ShopView.swift in Sources */,
+				E3C57396D9FE1513E7D6EBBA /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE975F46721406B1F90ECD08 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A49408826C6F6544CA7CBE01 /* HidrataWidgetViews.swift in Sources */,
+				97B0AAA8D7169AA5E2F79435 /* KeychainStorage.swift in Sources */,
+				02551775ECAFD2CA971160F4 /* KeychainStorageTests.swift in Sources */,
+				273CD9839496CE9C821219FB /* NotificationSchedulerTests.swift in Sources */,
+				9CE26663DB93E55F6722D3A0 /* WidgetRenderTests.swift in Sources */,
+				5EB8060C2594B0B0DECA05F6 /* WidgetTapsTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DADE729ACA2B59469F5A1FA6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				433188106B2D034CBDDD3B0E /* AddBottleIntent.swift in Sources */,
+				0C302A1CF008D4BFA64C917D /* HidrataWidget.swift in Sources */,
+				0D0881D1D66B4C2C115B5421 /* HidrataWidgetViews.swift in Sources */,
+				B092F7E4D6DCC513633FE47F /* KeychainStorage.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		106C8E84CE89B33C85E97A25 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 768A79C9049566C7568BEA3D /* Hidrata */;
+			targetProxy = 2F548CA1CC385AF7003324C4 /* PBXContainerItemProxy */;
+		};
+		76F78A789FD1AC57B72CA87B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 768A79C9049566C7568BEA3D /* Hidrata */;
+			targetProxy = 60B1257D234742316432E2B3 /* PBXContainerItemProxy */;
+		};
+		8ED339665242DB6AEE8CE62D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A86D127B969FD16503812D7A /* HidrataWidget */;
+			targetProxy = BD53A62AD273CE2C8B0C9537 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		05032988101C649E7C81BE28 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/HidrataWidget.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = "Config/HidrataWidget-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.almeidasnicolas.hidrata.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		2918FB9B1EC66347A2FAC81A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.almeidasnicolas.hidrata.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Hidrata;
+			};
+			name = Debug;
+		};
+		447A0B919E0ACD14A1EB5701 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/HidrataWidget.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = "Config/HidrataWidget-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.almeidasnicolas.hidrata.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		7DD323E6100EFE946391365C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/Hidrata.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Hidrata;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.almeidasnicolas.hidrata;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A7A9946D54C03C042C1E6F32 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.almeidasnicolas.hidrata.tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hidrata.app/Hidrata";
+			};
+			name = Release;
+		};
+		A86FA1F3A37B77B6C6ECF98E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		BBCD873DAF87E444CB70D435 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		CF5DEA1718C277492B2C2506 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/Hidrata.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Hidrata;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.almeidasnicolas.hidrata;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		DA8A88DF0FA39407B35EF932 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.almeidasnicolas.hidrata.tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hidrata.app/Hidrata";
+			};
+			name = Debug;
+		};
+		DBF1DD8DE69FD84AE3338277 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.almeidasnicolas.hidrata.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Hidrata;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5B8F5E9B0FE9A337273F35BA /* Build configuration list for PBXNativeTarget "HidrataWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				447A0B919E0ACD14A1EB5701 /* Debug */,
+				05032988101C649E7C81BE28 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		64E738CF62CD69BFD277D6FF /* Build configuration list for PBXNativeTarget "Hidrata" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7DD323E6100EFE946391365C /* Debug */,
+				CF5DEA1718C277492B2C2506 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8FC1A43BF61C952E7CFB9372 /* Build configuration list for PBXNativeTarget "HidrataTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DA8A88DF0FA39407B35EF932 /* Debug */,
+				A7A9946D54C03C042C1E6F32 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D3B8FAB0FA56212E346A967A /* Build configuration list for PBXProject "Hidrata" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A86FA1F3A37B77B6C6ECF98E /* Debug */,
+				BBCD873DAF87E444CB70D435 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EBBE9E62BC7493AE0D891B2A /* Build configuration list for PBXNativeTarget "HidrataUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2918FB9B1EC66347A2FAC81A /* Debug */,
+				DBF1DD8DE69FD84AE3338277 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		E086AE35A972BDA120765BDB /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		6ECD2C137C444890659A84CF /* HidrataCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HidrataCore;
+		};
+		9E52E83B9AA414D3DDDDD4BE /* HidrataCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HidrataCore;
+		};
+		EE2570DB920D21941502E794 /* HidrataCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HidrataCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 49B40C6FC8B8428A2C5CE7A3 /* Project object */;
+}

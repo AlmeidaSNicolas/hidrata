@@ -91,6 +91,8 @@ Gotinha and the Water blue theme are free. You equip one skin and one theme at a
 | [`Sources/HidrataChecks/`](Sources/HidrataChecks) | A command line program with 225 checks, so the logic can be verified without Xcode | Passing |
 | [`Tests/HidrataCoreTests/`](Tests/HidrataCoreTests) | The same cases written for Swift Testing | 54 tests passing |
 | [`App/`](App) | SwiftUI screens, theme, mascot drawn in code, notifications and the drop sound | Builds and runs on the simulator |
+| [`project.yml`](project.yml), [`Config/`](Config) | XcodeGen spec and entitlements for the app and the widget; `Hidrata.xcodeproj` is generated from them | Builds |
+| [`Widget/`](Widget), [`Shared/`](Shared) | Widget extension and the Keychain storage shared with the app | Builds |
 | [`Tools/`](Tools) | Script that generates the reminder sound | Run once; the `.caf` is in `App/Sounds/` |
 | [`UITests/`](UITests) | UI tests that tap through setup, today, habits, shop and themes and save screenshots | Passing |
 | [`docs/`](docs) | Banner and the simulator captures used in this README | Real captures |
@@ -122,11 +124,12 @@ swift test
 
 Xcode is free on the Mac App Store, and a free Apple ID is enough to install on your own phone. An app installed this way expires after 7 days and you run it again from Xcode.
 
-1. In Xcode: **File > New > Project > iOS > App**. Name it `Hidrata`, interface SwiftUI, language Swift. Save it outside this folder.
-2. Delete the generated `ContentView.swift` and `...App.swift`.
-3. **File > Add Package Dependencies > Add Local...**, pick this folder and add the `HidrataCore` product to the app target.
-4. Drag the files from `App/` into the project.
-5. Pick your iPhone or a simulator and press Run. For a real phone, add your Apple ID in Xcode's Accounts settings and choose your Team under **Signing & Capabilities**.
+The Xcode project is in the repo (`Hidrata.xcodeproj`), generated from [`project.yml`](project.yml) with [XcodeGen](https://github.com/yonaskolb/XcodeGen) (free: `brew install xcodegen`). It has the app, the widget extension and the tests.
+
+1. Open `Hidrata.xcodeproj`. If you change `project.yml` or add files (for example a sound), run `xcodegen generate` first.
+2. Pick your iPhone or a simulator and press Run.
+3. For a real phone, add your Apple ID in Xcode's Accounts settings and choose your Team under **Signing & Capabilities** (for the app and the widget). The widget and the app share data through a Keychain group, so the free account is enough; no App Group is needed.
+4. To test a reminder without waiting, run a Debug build with the launch argument `-HidrataTestReminderIn 20` (an extra reminder 20 seconds later).
 
 ## How it was built
 
