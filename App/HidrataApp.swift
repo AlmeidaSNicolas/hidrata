@@ -26,6 +26,10 @@ struct RootTabs: View {
                 .tabItem { Label("Hoje", systemImage: "drop.fill") }
             HabitsView()
                 .tabItem { Label("Hábitos", systemImage: "checkmark.circle.fill") }
+            HistoryView()
+                .tabItem { Label("Histórico", systemImage: "chart.bar.fill") }
+            AchievementsView()
+                .tabItem { Label("Conquistas", systemImage: "trophy.fill") }
             ShopView()
                 .tabItem { Label("Loja", systemImage: "bag.fill") }
         }

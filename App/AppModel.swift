@@ -14,7 +14,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var lastEvent: RewardEvent?
 
     /// Muda a cada acao de habito, para as telas se atualizarem (o estado fica no HidrataCore).
-    @Published private(set) var habitsRevision = 0
+    @Published private(set) var revision = 0
 
     var wake: TimeOfDay { profile?.wake ?? Profile.defaultWake }
     var sleep: TimeOfDay { profile?.sleep ?? Profile.defaultSleep }
@@ -25,6 +25,7 @@ final class AppModel: ObservableObject {
     private(set) var engine: RewardsEngine?
     private(set) var shop: Shop?
     private var habits: HabitsEngine?
+    private var history: HistoryStore?
     private let profileKey = "hidrata.profile"
 
     init(storage: KeyValueStorage = UserDefaultsStorage(),
@@ -43,6 +44,7 @@ final class AppModel: ObservableObject {
         engine = e
         shop = Shop(engine: e, storage: storage)
         habits = HabitsEngine(engine: e, storage: storage)
+        history = HistoryStore(storage: storage)
         refresh()
     }
 
@@ -50,8 +52,9 @@ final class AppModel: ObservableObject {
     func refresh() {
         engine?.settle()   // reconcilia pontos com as garrafas (virada de dia, meta alterada)
         habits?.syncUnlocks()
-        habitsRevision &+= 1
         bottles = progress?.bottles ?? 0
+        if let p = profile { history?.record(bottles: bottles, bottleMl: p.bottleMl, goalMl: goalMl) }
+        revision &+= 1
         publishGameState()
         rescheduleReminders()
     }
@@ -105,17 +108,17 @@ final class AppModel: ObservableObject {
 
     // MARK: habitos
 
-    var ownedHabits: [HabitItem] { _ = habitsRevision; return habits?.owned ?? [] }
+    var ownedHabits: [HabitItem] { _ = revision; return habits?.owned ?? [] }
     var habitCatalog: [HabitItem] { HabitCatalog.items }
 
     func habitState(of item: HabitItem) -> HabitState {
-        _ = habitsRevision
+        _ = revision
         return habits?.state(of: item) ?? .locked(daysLeft: item.requiredStreak)
     }
-    func isChecked(_ id: String) -> Bool { _ = habitsRevision; return habits?.isChecked(id) ?? false }
-    func habitStreak(_ id: String) -> Int { _ = habitsRevision; return habits?.streak(for: id) ?? 0 }
+    func isChecked(_ id: String) -> Bool { _ = revision; return habits?.isChecked(id) ?? false }
+    func habitStreak(_ id: String) -> Int { _ = revision; return habits?.streak(for: id) ?? 0 }
     func habitRecent(_ id: String) -> [(date: Date, done: Bool)] {
-        _ = habitsRevision
+        _ = revision
         return habits?.recentDays(for: id) ?? []
     }
 
@@ -129,7 +132,26 @@ final class AppModel: ObservableObject {
     func toggleHabit(_ id: String) {
         guard let checked = try? habits?.toggleCheck(id) else { return }
         if checked { Haptics.success() } else { Haptics.tap() }
-        habitsRevision &+= 1
+        revision &+= 1
+    }
+
+    // MARK: historico e conquistas
+
+    func historyDays(_ count: Int) -> [DayRecord] { _ = revision; return history?.lastDays(count) ?? [] }
+    var historyStats: HistoryStats { _ = revision; return history?.stats ?? HistoryStats() }
+
+    var achievements: [Achievement] {
+        _ = revision
+        var s = AchievementStats()
+        let h = historyStats
+        s.bottles = h.totalBottles
+        s.totalMl = h.totalMl
+        s.goalDays = engine?.goalDaysTotal ?? 0
+        s.bestStreak = habits?.bestWaterStreak ?? 0
+        s.habitsOwned = habits?.owned.count ?? 0
+        s.bestHabitStreak = habits?.bestHabitStreak ?? 0
+        s.shopItems = shop?.paidOwnedCount ?? 0
+        return AchievementCatalog.evaluate(s)
     }
 
     func state(of item: ShopItem) -> ItemState { shop?.state(of: item) ?? .forSale }
