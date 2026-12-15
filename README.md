@@ -30,10 +30,10 @@ An iPhone app that turns drinking water into a game. You tell it your name, your
 | History | Totals, a 7-day chart against the goal and a 30-day map | Run on the iOS simulator |
 | Achievements | 14 achievements (streaks, litres, habits, shop) with progress; they give no points | Run on the iOS simulator |
 | Widgets | Home Screen (small, medium) and Lock Screen (circular, rectangular) widgets with today's ring, litres and streak, and a "+ bottle" button on the Home Screen ones (iOS 17+); they read a daily summary the app keeps in a shared Keychain group and queue taps for the app to record | Drawn and tested; to try on a real iPhone |
-| Reminders | Spreads the bottles between your wake-up and bedtime, today and the next days | Logic checked, scheduling not seen on a real phone yet |
+| Reminders | Spreads the bottles between your wake-up and bedtime, today and the next days. A "Reminders of today" card on the Today tab lists the times still to come. The alert plays a short water-drop sound (synthesised by [`Tools/make_drop_sound.py`](Tools/make_drop_sound.py), no third-party audio) and also shows as a banner while the app is open | Logic checked, card seen on the simulator; sound and alerts not heard on a real phone yet |
 
 > [!NOTE]
-> The screens below are real captures from the iOS simulator (iPhone 18 Pro, iOS 27.3), taken by UI tests that tap through the app. Notifications are only scheduled in the simulator; they have not been seen arriving on a real phone yet.
+> The screens below are real captures from the iOS simulator (iPhone 18 Pro, iOS 27.3), taken by UI tests that tap through the app. Notifications are only scheduled in the simulator; they have not been seen arriving on a real phone yet, and the drop sound has not been heard through a notification.
 
 ## Screens
 
@@ -49,6 +49,11 @@ An iPhone app that turns drinking water into a game. You tell it your name, your
 <td align="center"><img src="docs/screens-simulador/31-hoje-tema-sunset.png" width="200" alt="Today screen with the Sunset theme." /><br /><sub>Sunset theme</sub></td>
 <td align="center"><img src="docs/screens-simulador/31-hoje-tema-mint.png" width="200" alt="Today screen with the Mint theme." /><br /><sub>Mint theme</sub></td>
 <td align="center"><img src="docs/screens-simulador/41-habitos-comprados.png" width="200" alt="Habits tab right after buying Study, Running and Gym." /><br /><sub>Habits bought</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screens-simulador/90-lembretes-proximos.png" width="200" alt="Today tab with the Reminders of today card listing the times still to come, the next one highlighted." /><br /><sub>Reminders of today</sub></td>
+<td align="center"><img src="docs/screens-simulador/91-lembretes-depois-de-dormir.png" width="200" alt="Reminders card after bedtime saying they come back tomorrow at 08:00." /><br /><sub>After bedtime</sub></td>
+<td align="center"><img src="docs/screens-simulador/92-lembretes-meta-batida.png" width="200" alt="Reminders card after the goal is hit: no more reminders today." /><br /><sub>Goal hit</sub></td>
 </tr>
 </table>
 
@@ -85,7 +90,8 @@ Gotinha and the Water blue theme are free. You equip one skin and one theme at a
 | [`Sources/HidrataCore/`](Sources/HidrataCore) | Pure Swift logic with no UI: profile validation, goal, daily progress, rewards, shop, reminders, habits and storage | Checked |
 | [`Sources/HidrataChecks/`](Sources/HidrataChecks) | A command line program with 225 checks, so the logic can be verified without Xcode | Passing |
 | [`Tests/HidrataCoreTests/`](Tests/HidrataCoreTests) | The same cases written for Swift Testing | 54 tests passing |
-| [`App/`](App) | SwiftUI screens, theme, mascot drawn in code and notifications | Builds and runs on the simulator |
+| [`App/`](App) | SwiftUI screens, theme, mascot drawn in code, notifications and the drop sound | Builds and runs on the simulator |
+| [`Tools/`](Tools) | Script that generates the reminder sound | Run once; the `.caf` is in `App/Sounds/` |
 | [`UITests/`](UITests) | UI tests that tap through setup, today, habits, shop and themes and save screenshots | Passing |
 | [`docs/`](docs) | Banner and the simulator captures used in this README | Real captures |
 
