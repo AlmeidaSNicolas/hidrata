@@ -130,3 +130,41 @@ final class HabitsTabTests: HidrataUITestCase {
         shot("45-habitos-loja")
     }
 }
+
+/// Alarme de ponta a ponta: o lembrete agendado chega como banner com o app em segundo plano.
+final class ReminderDeliveryTests: XCTestCase {
+    func testReminderBannerArrivesInTheBackground() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-HidrataTestReminderIn", "20"]   // so existe em build Debug
+        // O iOS pergunta a permissao quando o perfil e salvo.
+        addUIInterruptionMonitor(withDescription: "permissao de notificacoes") { alert in
+            for label in ["Permitir", "Allow", "Permitir notificações"] where alert.buttons[label].exists {
+                alert.buttons[label].tap(); return true
+            }
+            return false
+        }
+        app.launch()
+        let name = app.textFields["nameField"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        name.tap(); name.typeText("Nicolas")
+        let height = app.textFields["heightField"]
+        height.tap(); height.typeText("1,89")
+        app.staticTexts.firstMatch.tap()    // fecha o teclado
+        app.buttons["startButton"].tap()
+        app.tap()                            // deixa o monitor tratar o alerta de permissao
+        XCTAssertTrue(app.tabBars.buttons["Hoje"].waitForExistence(timeout: 10), "entrou no app")
+
+        XCUIDevice.shared.press(.home)       // app em segundo plano: so assim o banner aparece
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let banner = springboard.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Hora de beber água")).firstMatch
+        let arrived = banner.waitForExistence(timeout: 60)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "alarme"; shot.lifetime = .keepAlways; add(shot)
+        if let dir = ProcessInfo.processInfo.environment["SHOTS_DIR"] {
+            try? XCUIScreen.main.screenshot().pngRepresentation
+                .write(to: URL(fileURLWithPath: dir).appendingPathComponent("50-alarme-banner.png"))
+        }
+        XCTAssertTrue(arrived, "o banner 'Hora de beber água' deveria chegar em até 60 s")
+    }
+}
