@@ -383,5 +383,31 @@ do {
     check(shop.paidOwnedCount == 1, "itens pagos comprados")
 }
 
+// Resumo para widgets
+do {
+    let today = date(2026, 12, 15, 10)
+    let snap = WidgetSnapshot(day: today, goalMl: 2750, bottleMl: 500, bottles: 3, streak: 5, name: "Ana")
+    check(snap.consumedMl(on: today, calendar: cal()) == 1500 && snap.bottles(on: today, calendar: cal()) == 3, "resumo de hoje")
+    check(abs(snap.percent(on: today, calendar: cal()) - 1500.0 / 2750.0) < 0.0001, "percentual")
+    check(!snap.goalReached(on: today, calendar: cal()) && snap.bottlesRemaining(on: today, calendar: cal()) == 3, "faltam 3 garrafas")
+    let done = WidgetSnapshot(day: today, goalMl: 2750, bottleMl: 500, bottles: 6, streak: 5, name: "Ana")
+    check(done.goalReached(on: today, calendar: cal()) && done.bottlesRemaining(on: today, calendar: cal()) == 0 && done.percent(on: today, calendar: cal()) == 1, "meta batida")
+    let over = WidgetSnapshot(day: today, goalMl: 1000, bottleMl: 500, bottles: 9, streak: 0, name: "")
+    check(over.percent(on: today, calendar: cal()) == 1, "percentual limitado a 1")
+    let tomorrow = date(2026, 12, 16, 8)
+    check(snap.bottles(on: tomorrow, calendar: cal()) == 0 && snap.percent(on: tomorrow, calendar: cal()) == 0, "outro dia: zerado")
+    check(snap.bottlesRemaining(on: tomorrow, calendar: cal()) == 6, "outro dia: meta cheia")
+    check(snap.streak(on: today, calendar: cal()) == 5 && snap.streak(on: tomorrow, calendar: cal()) == 5, "sequencia vale hoje e no dia seguinte")
+    check(snap.streak(on: date(2026, 12, 17, 9), calendar: cal()) == 0, "sequencia quebra apos um dia inteiro sem abrir")
+    check(WidgetSnapshot.litersText(2750) == "2,75" && WidgetSnapshot.litersText(1500) == "1,5" && WidgetSnapshot.litersText(3000) == "3" && WidgetSnapshot.litersText(0) == "0", "texto de litros")
+    let st = InMemoryStorage()
+    check(WidgetSnapshot.load(from: st) == nil, "sem resumo salvo")
+    snap.save(to: st)
+    check(WidgetSnapshot.load(from: st) == snap, "resumo ida e volta")
+    let weird = WidgetSnapshot(day: today, goalMl: 0, bottleMl: 0, bottles: -2, streak: -1, name: "x")
+    check(weird.goalMl == 1 && weird.bottleMl == 1 && weird.bottles == 0 && weird.streak == 0, "valores invalidos sao limitados")
+    check(WidgetSnapshot.keychainGroupSuffix.hasPrefix("dev."), "id do grupo de keychain")
+}
+
 print("\(total - failures)/\(total) verificacoes OK")
 exit(failures == 0 ? 0 : 1)
