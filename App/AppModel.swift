@@ -151,9 +151,17 @@ final class AppModel: ObservableObject {
     private func rescheduleReminders() {
         // Hoje (o que falta) mais os proximos dias com a meta cheia: o app lembra mesmo sem ser aberto.
         let perDay = goalMl > 0 ? Int((Double(goalMl) / Double(max(profile?.bottleMl ?? 1, 1))).rounded(.up)) : 0
-        let times = (try? ReminderScheduler.upcoming(wake: wake, sleep: sleep,
+        var times = (try? ReminderScheduler.upcoming(wake: wake, sleep: sleep,
                                                      bottlesRemainingToday: bottlesRemaining,
                                                      bottlesPerDay: perDay, now: Date())) ?? []
+        #if DEBUG
+        // So para o teste de alarme de ponta a ponta: um lembrete extra daqui a N segundos.
+        if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-HidrataTestReminderIn"),
+           i + 1 < ProcessInfo.processInfo.arguments.count,
+           let seconds = Double(ProcessInfo.processInfo.arguments[i + 1]) {
+            times.append(Date().addingTimeInterval(seconds))
+        }
+        #endif
         NotificationScheduler.replaceReminders(with: times)
     }
 }
