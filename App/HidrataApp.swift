@@ -24,6 +24,8 @@ struct RootTabs: View {
         TabView {
             MainView()
                 .tabItem { Label("Hoje", systemImage: "drop.fill") }
+            HabitsView()
+                .tabItem { Label("Hábitos", systemImage: "checkmark.circle.fill") }
             ShopView()
                 .tabItem { Label("Loja", systemImage: "bag.fill") }
         }
