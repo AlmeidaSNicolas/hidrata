@@ -16,10 +16,11 @@ enum NotificationScheduler {
         center.getPendingNotificationRequests { pending in
             let old = pending.map(\.identifier).filter { $0.hasPrefix(prefix) }
             center.removePendingNotificationRequests(withIdentifiers: old)
+            let messages = ["Pegue sua garrafa.", "Sua Gotinha está com sede.", "Uma garrafinha agora?"]
             for (i, date) in dates.enumerated() {
                 let content = UNMutableNotificationContent()
-                content.title = "Hora de beber agua"
-                content.body = "Pegue sua garrafa."
+                content.title = "Hora de beber água"
+                content.body = messages[i % messages.count]
                 content.sound = .default
                 let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
                 let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)

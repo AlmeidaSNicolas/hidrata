@@ -13,15 +13,18 @@ final class AppModel: ObservableObject {
     /// Ultimo resultado de um clique (para o aviso "+40 pontos" na tela).
     @Published private(set) var lastEvent: RewardEvent?
 
-    // Horarios dos lembretes: fixos por enquanto (ver DECISOES.md).
-    let wake = TimeOfDay(hour: 8, minute: 0)
-    let sleep = TimeOfDay(hour: 22, minute: 0)
+    /// Muda a cada acao de habito, para as telas se atualizarem (o estado fica no HidrataCore).
+    @Published private(set) var habitsRevision = 0
+
+    var wake: TimeOfDay { profile?.wake ?? Profile.defaultWake }
+    var sleep: TimeOfDay { profile?.sleep ?? Profile.defaultSleep }
 
     private let storage: KeyValueStorage
     private let calculator: GoalCalculator
     private var progress: DailyProgress?
     private(set) var engine: RewardsEngine?
     private(set) var shop: Shop?
+    private var habits: HabitsEngine?
     private let profileKey = "hidrata.profile"
 
     init(storage: KeyValueStorage = UserDefaultsStorage(),
@@ -39,27 +42,40 @@ final class AppModel: ObservableObject {
         progress = p
         engine = e
         shop = Shop(engine: e, storage: storage)
+        habits = HabitsEngine(engine: e, storage: storage)
         refresh()
     }
 
     /// Chame ao abrir o app / voltar ao primeiro plano (pega a virada do dia).
     func refresh() {
         engine?.settle()   // reconcilia pontos com as garrafas (virada de dia, meta alterada)
+        habits?.syncUnlocks()
+        habitsRevision &+= 1
         bottles = progress?.bottles ?? 0
         publishGameState()
         rescheduleReminders()
     }
 
     /// Retorna nil se ok, ou o erro de validacao.
-    func saveProfile(name: String, height: String, bottle: String) -> ProfileError? {
+    func saveProfile(name: String, height: String, bottle: String,
+                     wake: TimeOfDay, sleep: TimeOfDay) -> ProfileError? {
         do {
-            let p = try ProfileValidator.validate(name: name, heightText: height, bottleText: bottle)
+            let p = try ProfileValidator.validate(name: name, heightText: height, bottleText: bottle,
+                                                  wake: wake, sleep: sleep)
             storage.save(p, key: profileKey)
             apply(p)
             return nil
         } catch {
             return error as? ProfileError
         }
+    }
+
+    /// Meta que o perfil teria com essa altura (para o cartao da tela de configuracao).
+    /// nil se o texto nao for uma altura valida.
+    func previewGoalMl(heightText: String) -> Int? {
+        guard let h = ProfileValidator.parseDecimal(heightText),
+              ProfileValidator.heightRange.contains(h) else { return nil }
+        return calculator.dailyGoalMl(heightMeters: h, weightKg: nil)
     }
 
     func drinkBottle() {
@@ -87,6 +103,35 @@ final class AppModel: ObservableObject {
         return nil
     }
 
+    // MARK: habitos
+
+    var ownedHabits: [HabitItem] { _ = habitsRevision; return habits?.owned ?? [] }
+    var habitCatalog: [HabitItem] { HabitCatalog.items }
+
+    func habitState(of item: HabitItem) -> HabitState {
+        _ = habitsRevision
+        return habits?.state(of: item) ?? .locked(daysLeft: item.requiredStreak)
+    }
+    func isChecked(_ id: String) -> Bool { _ = habitsRevision; return habits?.isChecked(id) ?? false }
+    func habitStreak(_ id: String) -> Int { _ = habitsRevision; return habits?.streak(for: id) ?? 0 }
+    func habitRecent(_ id: String) -> [(date: Date, done: Bool)] {
+        _ = habitsRevision
+        return habits?.recentDays(for: id) ?? []
+    }
+
+    /// Retorna nil se ok, ou o motivo da falha.
+    func buyHabit(_ id: String) -> HabitError? {
+        do { try habits?.buy(id) } catch { return error as? HabitError }
+        refresh()
+        return nil
+    }
+
+    func toggleHabit(_ id: String) {
+        guard let checked = try? habits?.toggleCheck(id) else { return }
+        if checked { Haptics.success() } else { Haptics.tap() }
+        habitsRevision &+= 1
+    }
+
     func state(of item: ShopItem) -> ItemState { shop?.state(of: item) ?? .forSale }
 
     private func publishGameState() {
@@ -104,9 +149,11 @@ final class AppModel: ObservableObject {
     var bottlesRemaining: Int { progress?.bottlesRemaining ?? 0 }
 
     private func rescheduleReminders() {
-        let times = (try? ReminderScheduler.times(wake: wake, sleep: sleep,
-                                                  bottlesRemaining: bottlesRemaining,
-                                                  now: Date())) ?? []
+        // Hoje (o que falta) mais os proximos dias com a meta cheia: o app lembra mesmo sem ser aberto.
+        let perDay = goalMl > 0 ? Int((Double(goalMl) / Double(max(profile?.bottleMl ?? 1, 1))).rounded(.up)) : 0
+        let times = (try? ReminderScheduler.upcoming(wake: wake, sleep: sleep,
+                                                     bottlesRemainingToday: bottlesRemaining,
+                                                     bottlesPerDay: perDay, now: Date())) ?? []
         NotificationScheduler.replaceReminders(with: times)
     }
 }
