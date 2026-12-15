@@ -168,3 +168,31 @@ final class ReminderDeliveryTests: XCTestCase {
         XCTAssertTrue(arrived, "o banner 'Hora de beber água' deveria chegar em até 60 s")
     }
 }
+
+final class HistoryAndAchievementsTests: HidrataUITestCase {
+    /// Precisa do perfil, 15 dias de meta e 15 dias de historico gravados (ver run-history.sh).
+    func testHistoryAndAchievementsTabs() {
+        tap(app.tabBars.buttons["Histórico"])
+        XCTAssertTrue(app.descendants(matching: .any)["weekChart"].waitForExistence(timeout: 8), "grafico dos 7 dias")
+        let total = app.descendants(matching: .any)["stat-total"]
+        XCTAssertTrue(total.waitForExistence(timeout: 5))
+        XCTAssertTrue(total.label.contains("49"), "total bebido deveria ser 49 L, veio: \(total.label)")
+        let goal = app.descendants(matching: .any)["stat-goal"]
+        XCTAssertTrue(goal.label.contains("15"), "15 dias com meta, veio: \(goal.label)")
+        shot("70-historico")
+        app.swipeUp()
+        XCTAssertTrue(app.descendants(matching: .any)["monthGrid"].exists, "mapa dos 30 dias")
+        shot("71-historico-30-dias")
+
+        tap(app.tabBars.buttons["Conquistas"])
+        let count = app.staticTexts["achievementsCount"]
+        XCTAssertTrue(count.waitForExistence(timeout: 8))
+        XCTAssertEqual(count.label, "6 de 14 conquistadas")
+        shot("72-conquistas")
+        app.swipeUp()
+        let liters50 = app.descendants(matching: .any)["ach-liters_50"]
+        XCTAssertTrue(liters50.waitForExistence(timeout: 5))
+        XCTAssertTrue(liters50.label.contains("49 de 50 L"), "progresso de litros, veio: \(liters50.label)")
+        shot("73-conquistas-progresso")
+    }
+}
