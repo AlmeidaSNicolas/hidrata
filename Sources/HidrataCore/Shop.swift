@@ -87,6 +87,12 @@ public final class Shop {
         return isOwned(item, load()) ? .owned : .forSale
     }
 
+    /// Quantos itens pagos voce ja comprou.
+    public var paidOwnedCount: Int {
+        let state = load()
+        return catalog.filter { $0.price > 0 && state.owned.contains($0.id) }.count
+    }
+
     public func canAfford(_ item: ShopItem) -> Bool { engine.balance >= item.price }
 
     public func buy(_ id: String) throws {

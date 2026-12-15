@@ -41,6 +41,8 @@ struct HabitsData: Codable, Equatable {
     var owned: [String] = []
     /// Maior sequencia de agua ja alcancada: o desbloqueio nao some se a sequencia quebrar depois.
     var bestWaterStreak: Int = 0
+    /// Maior sequencia de um habito (opcional: dados salvos antes desse campo continuam abrindo).
+    var bestHabitStreak: Int? = nil
     /// Por habito, um instante por dia marcado (inicio do dia).
     var checks: [String: [Date]] = [:]
 }
@@ -73,8 +75,25 @@ public final class HabitsEngine {
     /// Guarda a maior sequencia de agua (chame ao abrir o app e depois de cada garrafa).
     public func syncUnlocks() {
         var data = load()
+        var changed = false
         let s = engine.streak
-        if s > data.bestWaterStreak { data.bestWaterStreak = s; save(data) }
+        if s > data.bestWaterStreak { data.bestWaterStreak = s; changed = true }
+        let h = currentBestHabitStreak(data)
+        if h > (data.bestHabitStreak ?? 0) { data.bestHabitStreak = h; changed = true }
+        if changed { save(data) }
+    }
+
+    /// Maior sequencia de agua ja alcancada (ou a atual, se for maior).
+    public var bestWaterStreak: Int { unlockedStreak(load()) }
+
+    /// Maior sequencia ja alcancada em qualquer habito.
+    public var bestHabitStreak: Int {
+        let data = load()
+        return max(data.bestHabitStreak ?? 0, currentBestHabitStreak(data))
+    }
+
+    private func currentBestHabitStreak(_ data: HabitsData) -> Int {
+        data.owned.map { streak(for: $0) }.max() ?? 0
     }
 
     private func unlockedStreak(_ data: HabitsData) -> Int { max(data.bestWaterStreak, engine.streak) }
@@ -132,6 +151,7 @@ public final class HabitsEngine {
         // guarda no maximo um ano de historico
         data.checks[id] = Array(list.sorted().suffix(366))
         save(data)
+        syncUnlocks()   // guarda a maior sequencia de habito
         return true
     }
 

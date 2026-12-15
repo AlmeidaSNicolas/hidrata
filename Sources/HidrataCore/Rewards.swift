@@ -73,6 +73,9 @@ public final class RewardsEngine {
         return count
     }
 
+    /// Quantos dias a meta ja foi batida (para as conquistas).
+    public var goalDaysTotal: Int { load().goalDays.count }
+
     /// Proximo marco de sequencia (ex: 15) e quantos dias faltam; nil se passou de todos.
     public var nextMilestone: (days: Int, remaining: Int)? {
         let s = streak

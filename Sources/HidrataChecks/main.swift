@@ -311,5 +311,77 @@ do {
     check(g.streak == 0 && h.state(of: gym) == .forSale, "desbloqueio fica mesmo sem sequencia de agua")
 }
 
+// Historico
+do {
+    var now = date(2026, 12, 1, 10)
+    let st = InMemoryStorage()
+    let hist = HistoryStore(storage: st, calendar: cal(), now: { now })
+    check(hist.records.isEmpty && hist.stats == HistoryStats(), "historico comeca vazio")
+    let empty = hist.lastDays(7)
+    check(empty.count == 7 && empty.allSatisfy { $0.bottles == 0 && !$0.goalReached }, "7 dias vazios")
+    check(cal().isDate(empty[6].day, inSameDayAs: now), "o ultimo dia e hoje")
+    hist.record(bottles: 0, bottleMl: 500, goalMl: 2750)
+    check(hist.records.isEmpty, "zero garrafas nao cria registro")
+    hist.record(bottles: 6, bottleMl: 500, goalMl: 2750)
+    check(hist.records.count == 1 && hist.stats.totalMl == 3000 && hist.stats.totalBottles == 6, "registrou o dia")
+    check(hist.stats.activeDays == 1 && hist.stats.daysGoalReached == 1 && hist.records[0].goalReached, "meta batida no dia")
+    hist.record(bottles: 7, bottleMl: 500, goalMl: 2750)
+    check(hist.records.count == 1 && hist.stats.totalMl == 3500, "mesmo dia atualiza, nao duplica")
+    hist.record(bottles: 0, bottleMl: 500, goalMl: 2750)
+    check(hist.records.isEmpty, "desfez tudo: registro some")
+    hist.record(bottles: 7, bottleMl: 500, goalMl: 2750)
+    now = now.addingTimeInterval(86400)
+    hist.record(bottles: 3, bottleMl: 500, goalMl: 2750)
+    check(hist.records.count == 2 && hist.records[0].day < hist.records[1].day, "dois dias em ordem")
+    check(hist.stats.totalMl == 5000 && hist.stats.daysGoalReached == 1 && hist.stats.bestDayMl == 3500, "somas")
+    check(hist.stats.averageMl == 2500, "media dos dias com registro")
+    let three = hist.lastDays(3)
+    check(three.count == 3 && three[0].bottles == 0 && three[0].bottleMl == 500 && three[0].goalMl == 2750 && !three[0].goalReached, "dia vazio herda meta e garrafa")
+    check(three[1].bottles == 7 && three[2].bottles == 3, "dias com registro")
+    check(abs(three[2].percent - 1500.0 / 2750.0) < 0.0001 && three[1].percent == 1, "percentual limitado a 1")
+    now = now.addingTimeInterval(3 * 86400)
+    let gap = hist.lastDays(4)
+    check(gap.map(\.bottles) == [0, 3, 0, 0] || gap.map(\.bottles) == [3, 0, 0, 0], "dias pulados ficam zerados: \(gap.map(\.bottles))")
+    check(HistoryStore(storage: st, calendar: cal(), now: { now }).records.count == 2, "historico persiste")
+    let big = HistoryStore(storage: InMemoryStorage(), calendar: cal(), now: { now })
+    for i in 0..<405 { now = now.addingTimeInterval(86400); big.record(bottles: 1, bottleMl: 500, goalMl: 2750); _ = i }
+    check(big.records.count == 400, "guarda no maximo 400 dias")
+}
+
+// Conquistas
+do {
+    let none = AchievementCatalog.evaluate(AchievementStats())
+    check(none.count == 14 && Set(none.map(\.id)).count == 14, "catalogo de conquistas")
+    check(none.allSatisfy { !$0.unlocked && $0.progress == 0 && !$0.def.symbol.isEmpty && !$0.def.detail.isEmpty }, "tudo bloqueado no comeco")
+    var s = AchievementStats()
+    s.bottles = 1; s.bestStreak = 3; s.totalMl = 1500
+    let r = AchievementCatalog.evaluate(s)
+    func a(_ id: String) -> Achievement { r.first { $0.id == id }! }
+    check(a("first_bottle").unlocked && a("streak_3").unlocked && !a("streak_7").unlocked && !a("first_goal").unlocked, "desbloqueio por valor")
+    check(abs(a("streak_7").progress - 3.0 / 7.0) < 0.0001 && a("streak_7").progressText == "3 de 7 dias", "progresso da sequencia")
+    check(a("liters_10").progressText == "1,5 de 10 L", "texto de litros: \(a("liters_10").progressText)")
+    check(a("first_goal").progressText == "0 de 1 dia" && a("first_bottle").progressText == "1 de 1 garrafa", "singular")
+    s.totalMl = 10_000
+    check(AchievementCatalog.evaluate(s).first { $0.id == "liters_10" }!.unlocked, "10 L exatos desbloqueiam")
+
+    // a partir dos motores
+    var now = date(2026, 12, 1, 10)
+    let (g, shop, st) = game(clock: { now })
+    let h = HabitsEngine(engine: g, storage: st, calendar: cal(), now: { now })
+    check(g.goalDaysTotal == 0 && h.bestWaterStreak == 0 && h.bestHabitStreak == 0 && shop.paidOwnedCount == 0, "motores zerados")
+    for _ in 0..<15 { g.addBottle(); g.addBottle(); now = now.addingTimeInterval(86400) }
+    check(g.goalDaysTotal == 15 && h.bestWaterStreak == 15, "15 dias de meta")
+    _ = try? h.buy("habit_study")
+    _ = try? h.toggleCheck("habit_study")
+    now = now.addingTimeInterval(86400)
+    _ = try? h.toggleCheck("habit_study")
+    check(h.bestHabitStreak == 2, "melhor sequencia de habito = \(h.bestHabitStreak)")
+    now = now.addingTimeInterval(5 * 86400)
+    check(h.streak(for: "habit_study") == 0 && h.bestHabitStreak == 2, "a melhor sequencia fica depois de quebrar")
+    check(g.streak == 0 && h.bestWaterStreak == 15, "melhor sequencia de agua fica")
+    try? shop.buy("skin_glasses")
+    check(shop.paidOwnedCount == 1, "itens pagos comprados")
+}
+
 print("\(total - failures)/\(total) verificacoes OK")
 exit(failures == 0 ? 0 : 1)
