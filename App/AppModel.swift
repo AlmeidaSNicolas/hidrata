@@ -1,5 +1,8 @@
 import Foundation
 import HidrataCore
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
 
 /// Liga a logica pura (HidrataCore) as telas.
 final class AppModel: ObservableObject {
@@ -54,6 +57,7 @@ final class AppModel: ObservableObject {
         habits?.syncUnlocks()
         bottles = progress?.bottles ?? 0
         if let p = profile { history?.record(bottles: bottles, bottleMl: p.bottleMl, goalMl: goalMl) }
+        publishWidgetSnapshot()
         revision &+= 1
         publishGameState()
         rescheduleReminders()
@@ -161,6 +165,17 @@ final class AppModel: ObservableObject {
         streak = engine?.streak ?? 0
         skinId = shop?.equippedId(for: .skin) ?? ShopCatalog.defaultSkinId
         themeId = shop?.equippedId(for: .theme) ?? ShopCatalog.defaultThemeId
+    }
+
+    /// Grava o resumo do dia no grupo compartilhado e pede para os widgets se atualizarem.
+    private func publishWidgetSnapshot() {
+        guard let p = profile else { return }
+        let snap = WidgetSnapshot(day: Calendar.current.startOfDay(for: Date()), goalMl: goalMl, bottleMl: p.bottleMl,
+                                  bottles: bottles, streak: engine?.streak ?? 0, name: p.name)
+        snap.save(to: KeychainStorage())
+        #if canImport(WidgetKit)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
     }
 
     func resetProfile() { profile = nil }
