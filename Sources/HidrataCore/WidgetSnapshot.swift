@@ -50,6 +50,16 @@ public struct WidgetSnapshot: Codable, Equatable {
         return (0...1).contains(gap) ? streak : 0
     }
 
+    /// O resumo com as garrafas que foram tocadas no widget e o app ainda nao lancou (ver `PendingBottles`).
+    /// So conta os toques de `date`; se o resumo e de outro dia, o dia de hoje comeca dos toques.
+    public func applying(pending taps: [Date], on date: Date, calendar: Calendar = .current) -> WidgetSnapshot {
+        let todays = taps.filter { calendar.isDate($0, inSameDayAs: date) }.count
+        guard todays > 0 else { return self }
+        return WidgetSnapshot(day: calendar.startOfDay(for: date), goalMl: goalMl, bottleMl: bottleMl,
+                              bottles: bottles(on: date, calendar: calendar) + todays,
+                              streak: streak(on: date, calendar: calendar), name: name)
+    }
+
     /// 1500 -> "1,5"; 2750 -> "2,75"; 3000 -> "3" (virgula, como no resto do app).
     public static func litersText(_ ml: Int) -> String {
         var text = String(format: "%.2f", Double(ml) / 1000)
@@ -69,5 +79,34 @@ public struct WidgetSnapshot: Codable, Equatable {
     public func save(to storage: KeyValueStorage) { storage.save(self, key: Self.key) }
     public static func load(from storage: KeyValueStorage) -> WidgetSnapshot? {
         storage.load(WidgetSnapshot.self, key: key)
+    }
+}
+
+/// Fila de garrafas tocadas no widget. O widget so consegue escrever aqui (o armazenamento principal e do app);
+/// o app le a fila ao abrir, lanca cada garrafa de verdade (pontos, meta, historico) e tira da fila o que consumiu.
+public struct PendingBottles: Codable, Equatable {
+    public static let key = "hidrata.widgetPending"
+    public static let maxTaps = 200
+    public var taps: [Date] = []
+
+    public init() {}
+
+    public static func load(from storage: KeyValueStorage) -> PendingBottles {
+        storage.load(PendingBottles.self, key: key) ?? PendingBottles()
+    }
+
+    public static func append(_ date: Date, to storage: KeyValueStorage) {
+        var p = load(from: storage)
+        p.taps.append(date)
+        p.taps = Array(p.taps.suffix(maxTaps))
+        storage.save(p, key: key)
+    }
+
+    /// Tira da fila as `count` garrafas mais antigas (as que o app acabou de lancar). Toques que chegaram
+    /// no meio tempo ficam para a proxima vez.
+    public static func remove(first count: Int, from storage: KeyValueStorage) {
+        var p = load(from: storage)
+        p.taps.removeFirst(min(max(count, 0), p.taps.count))
+        storage.save(p, key: key)
     }
 }

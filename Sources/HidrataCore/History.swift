@@ -63,6 +63,20 @@ public final class HistoryStore {
         storage.save(data, key: key)
     }
 
+    /// Soma uma garrafa a um dia que ja passou (toque no widget que o app so soube depois). Nao mexe em pontos
+    /// nem em sequencia: so o historico.
+    public func addPastBottle(on date: Date, bottleMl: Int, goalMl: Int) {
+        var data = load()
+        let day = calendar.startOfDay(for: date)
+        if let i = data.records.firstIndex(where: { calendar.isDate($0.day, inSameDayAs: day) }) {
+            data.records[i].bottles += 1
+        } else {
+            data.records.append(DayRecord(day: day, bottles: 1, bottleMl: bottleMl, goalMl: goalMl))
+            data.records = Array(data.records.sorted { $0.day < $1.day }.suffix(Self.maxRecords))
+        }
+        storage.save(data, key: key)
+    }
+
     public var records: [DayRecord] { load().records.sorted { $0.day < $1.day } }
 
     /// Os ultimos `n` dias, do mais antigo ate hoje, com dias vazios preenchidos (garrafas 0,

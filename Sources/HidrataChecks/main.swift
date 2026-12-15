@@ -409,5 +409,40 @@ do {
     check(WidgetSnapshot.keychainGroupSuffix.hasPrefix("dev."), "id do grupo de keychain")
 }
 
+// Garrafas tocadas no widget
+do {
+    let today = date(2026, 12, 15, 10), tomorrow = date(2026, 12, 16, 9), c = cal()
+    let snap = WidgetSnapshot(day: today, goalMl: 2750, bottleMl: 500, bottles: 3, streak: 5, name: "Ana")
+    check(snap.applying(pending: [], on: today, calendar: c) == snap, "sem toques: igual")
+    let two = snap.applying(pending: [today, today.addingTimeInterval(60)], on: today, calendar: c)
+    check(two.bottles == 5 && two.consumedMl(on: today, calendar: c) == 2500 && two.streak == 5, "dois toques somam")
+    check(snap.applying(pending: [date(2026, 12, 14, 20)], on: today, calendar: c) == snap, "toque de outro dia nao conta")
+    let next = snap.applying(pending: [tomorrow], on: tomorrow, calendar: c)
+    check(next.bottles(on: tomorrow, calendar: c) == 1 && next.day == c.startOfDay(for: tomorrow), "dia novo comeca dos toques")
+    let st = InMemoryStorage()
+    check(PendingBottles.load(from: st).taps.isEmpty, "fila comeca vazia")
+    PendingBottles.append(today, to: st); PendingBottles.append(tomorrow, to: st); PendingBottles.append(tomorrow, to: st)
+    check(PendingBottles.load(from: st).taps.count == 3, "fila guarda os toques")
+    PendingBottles.remove(first: 2, from: st)
+    check(PendingBottles.load(from: st).taps == [tomorrow], "remove os mais antigos")
+    PendingBottles.append(today, to: st)
+    PendingBottles.remove(first: 99, from: st)
+    check(PendingBottles.load(from: st).taps.isEmpty, "remover mais que o total esvazia")
+    PendingBottles.remove(first: -3, from: st)
+    check(PendingBottles.load(from: st).taps.isEmpty, "quantidade negativa nao quebra")
+    for _ in 0..<250 { PendingBottles.append(today, to: st) }
+    check(PendingBottles.load(from: st).taps.count == PendingBottles.maxTaps, "fila tem tamanho maximo")
+    // historico de dia passado
+    var now = date(2026, 12, 15, 10)
+    let h = HistoryStore(storage: InMemoryStorage(), calendar: c, now: { now })
+    h.addPastBottle(on: date(2026, 12, 14, 22), bottleMl: 500, goalMl: 2750)
+    h.addPastBottle(on: date(2026, 12, 14, 23), bottleMl: 500, goalMl: 2750)
+    check(h.records.count == 1 && h.records[0].bottles == 2, "dois toques de ontem no historico")
+    h.record(bottles: 3, bottleMl: 500, goalMl: 2750)
+    now = date(2026, 12, 15, 11)
+    h.addPastBottle(on: date(2026, 12, 14, 8), bottleMl: 500, goalMl: 2750)
+    check(h.records.count == 2 && h.records[0].bottles == 3 && h.records[1].bottles == 3, "soma no dia existente sem mexer em hoje")
+}
+
 print("\(total - failures)/\(total) verificacoes OK")
 exit(failures == 0 ? 0 : 1)
