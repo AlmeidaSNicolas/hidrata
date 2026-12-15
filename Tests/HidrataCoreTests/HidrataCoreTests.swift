@@ -145,7 +145,8 @@ private func expectError(_ expected: ProfileError, _ name: String = "Ana", _ h: 
     }
     @Test func failures() {
         let now = date(2026, 12, 15, 10)
-        #expect(throws: ReminderError.sleepNotAfterWake) {
+        // dormir "antes" de acordar = depois da meia-noite: vale
+        #expect(throws: Never.self) {
             try ReminderScheduler.times(wake: sleep, sleep: wake, bottlesRemaining: 3, now: now, calendar: cal)
         }
         #expect(throws: ReminderError.sleepNotAfterWake) {

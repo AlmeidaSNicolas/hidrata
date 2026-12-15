@@ -83,7 +83,7 @@ do {
     func e(_ w: TimeOfDay, _ s: TimeOfDay) -> ReminderError? {
         do { _ = try ReminderScheduler.times(wake: w, sleep: s, bottlesRemaining: 3, now: now, calendar: cal()); return nil } catch { return error as? ReminderError }
     }
-    check(e(sleep, wake) == .sleepNotAfterWake, "dormir antes de acordar")
+    check(e(sleep, wake) == nil, "dormir \"antes\" de acordar = depois da meia-noite, vale")
     check(e(wake, wake) == .sleepNotAfterWake, "janela zero")
     check(e(TimeOfDay(hour: 25, minute: 0), sleep) == .invalidTime, "hora invalida")
 }
@@ -205,6 +205,60 @@ do { // dado salvo corrompido / item removido do catalogo
     let (_, shop, _) = game(st: st, clock: { now })
     check(shop.equippedId(for: .skin) == ShopCatalog.defaultSkinId, "equipado inexistente cai no padrao")
     check(shop.equippedId(for: .theme) == ShopCatalog.defaultThemeId, "item de outra categoria nao serve de tema")
+}
+
+// Horarios no perfil
+do {
+    func p(_ w: TimeOfDay, _ s: TimeOfDay) -> Result<Profile, ProfileError> {
+        do { return .success(try ProfileValidator.validate(name: "Ana", heightText: "1,70", bottleText: "500", wake: w, sleep: s)) }
+        catch { return .failure(error as! ProfileError) }
+    }
+    func t(_ h: Int, _ m: Int = 0) -> TimeOfDay { TimeOfDay(hour: h, minute: m) }
+    if case .success(let pr) = p(t(6, 30), t(23, 15)) { check(pr.wake == t(6, 30) && pr.sleep == t(23, 15), "horarios guardados") }
+    else { check(false, "horarios validos") }
+    if case .success = p(t(8), t(1)) { check(true, "x") } else { check(false, "dormir depois da meia-noite vale") }
+    if case .success = p(t(8), t(12)) { check(true, "x") } else { check(false, "exatamente 4 h acordado vale") }
+    for (w, s) in [(t(8), t(8)), (t(8), t(10)), (t(22), t(1)), (t(25), t(22)), (t(8), t(22, 60))] {
+        if case .failure(let e) = p(w, s) { check(e == .invalidSchedule, "horario invalido \(w) \(s)") } else { check(false, "deveria rejeitar \(w) \(s)") }
+    }
+    check(ProfileValidator.awakeMinutes(wake: t(8), sleep: t(1)) == 17 * 60, "17 h acordado")
+    check(ProfileValidator.awakeMinutes(wake: t(8), sleep: t(22)) == 14 * 60, "14 h acordado")
+    // perfil salvo antes dos horarios existirem
+    let old = Data(#"{"name":"Ana","heightMeters":1.7,"bottleMl":500}"#.utf8)
+    let dec = try! JSONDecoder().decode(Profile.self, from: old)
+    check(dec.wake == Profile.defaultWake && dec.sleep == Profile.defaultSleep, "perfil antigo usa horarios padrao")
+    let withTimes = Profile(name: "Ana", heightMeters: 1.7, bottleMl: 500, wake: t(7), sleep: t(0, 30))
+    let round = try! JSONDecoder().decode(Profile.self, from: JSONEncoder().encode(withTimes))
+    check(round == withTimes, "perfil com horarios ida e volta")
+}
+
+// Lembretes: madrugada e varios dias
+do {
+    let wake = TimeOfDay(hour: 8, minute: 0), late = TimeOfDay(hour: 1, minute: 0)
+    let n1 = date(2026, 12, 15, 23)
+    let a = try! ReminderScheduler.times(wake: wake, sleep: late, bottlesRemaining: 4, now: n1, calendar: cal())
+    check(a.count == 4 && a.allSatisfy { $0 > n1 && $0 < date(2026, 12, 16, 1) }, "dorme 01h: lembretes as 23h vao ate 01h")
+    let n2 = date(2026, 12, 16, 0, 30)
+    let b = try! ReminderScheduler.times(wake: wake, sleep: late, bottlesRemaining: 2, now: n2, calendar: cal())
+    check(b.count == 2 && b.allSatisfy { $0 > n2 && $0 < date(2026, 12, 16, 1) }, "00h30: ainda dentro da janela de ontem")
+    let n3 = date(2026, 12, 16, 3)
+    let c = try! ReminderScheduler.times(wake: wake, sleep: late, bottlesRemaining: 2, now: n3, calendar: cal())
+    check(c.count == 2 && c.allSatisfy { $0 > date(2026, 12, 16, 8) }, "03h: dormindo, lembretes so depois de acordar")
+
+    let sleep = TimeOfDay(hour: 22, minute: 0)
+    let now = date(2026, 12, 15, 15)
+    let u = try! ReminderScheduler.upcoming(wake: wake, sleep: sleep, bottlesRemainingToday: 2, bottlesPerDay: 6,
+                                            now: now, days: 3, calendar: cal())
+    check(u.count == 2 + 6 + 6, "hoje (2) + amanha (6) + depois (6)")
+    check(u == u.sorted() && u.allSatisfy { $0 > now }, "em ordem e no futuro")
+    let tomorrow = u.filter { cal().isDate($0, inSameDayAs: date(2026, 12, 16)) }
+    check(tomorrow.count == 6 && tomorrow.allSatisfy { $0 > date(2026, 12, 16, 8) && $0 < date(2026, 12, 16, 22) }, "amanha dentro da janela")
+    let one = try! ReminderScheduler.upcoming(wake: wake, sleep: sleep, bottlesRemainingToday: 2, bottlesPerDay: 6, now: now, days: 1, calendar: cal())
+    check(one.count == 2, "days = 1 so hoje")
+    let many = try! ReminderScheduler.upcoming(wake: wake, sleep: sleep, bottlesRemainingToday: 0, bottlesPerDay: 40, now: now, days: 3, calendar: cal())
+    check(many.count == ReminderScheduler.maxPending, "limite de notificacoes pendentes")
+    let done = try! ReminderScheduler.upcoming(wake: wake, sleep: sleep, bottlesRemainingToday: 0, bottlesPerDay: 6, now: now, days: 2, calendar: cal())
+    check(done.count == 6 && done.allSatisfy { $0 > date(2026, 12, 16, 8) }, "meta batida hoje: so os dias seguintes")
 }
 
 print("\(total - failures)/\(total) verificacoes OK")
