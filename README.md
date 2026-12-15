@@ -104,7 +104,7 @@ swift build
 swift run HidrataChecks
 ```
 
-The last command prints `213/213 verificacoes OK`. It works with only the Command Line Tools.
+The last command prints `225/225 verificacoes OK`. It works with only the Command Line Tools.
 
 With Xcode installed, run the Swift Testing suite (54 tests):
 
